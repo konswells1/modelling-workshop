@@ -1,0 +1,275 @@
+---
+title: "9. Cross-disciplinary case study: a One Health interface"
+format: html
+bibliography: references/references.bib
+csl: references/chicago-author-date.csl
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+
+![On farms bordering wildlife habitats, cattle graze alongside deer and other wild animals that can carry bovine tuberculosis. A few infected animals may seem harmless at first, but without intervention, the disease can silently ripple through herds and occasionally jump to humans. Policymakers face a critical question: how much vaccination or herd management is needed to prevent a costly outbreak without overspending scarce resources? By translating these interactions into a model, we can explore strategies that protect both livestock and people, revealing the hidden connections that define shared health across species.](images/one_health.png){width="500px"}
+
+
+
+
+To conclude our exploration of modelling paradigms, we apply our modelling toolkit to a **One Health policy problem**.
+
+Many emerging infectious diseases originate in **animal reservoirs** and may spill over into human populations. One possible intervention is the implementation of vaccination programmes in livestock, which can reduce infection prevalence in the reservoir and, in turn, lower the risk of spillover.
+
+Such interventions, however, are not without cost. Policymakers therefore face a fundamental decision problem:
+
+> **What level of vaccination coverage minimises the total societal cost?**
+
+The total cost reflects a trade-off between two opposing components:
+
+- **Prevention cost**: the resources required to vaccinate livestock
+- **Risk cost**: the expected impact and cost of a zoonotic outbreak
+
+This trade-off is characteristic of many problems in public health, environmental management, and infrastructure planning. The objective is to identify the level of intervention at which the **combined cost of prevention and residual risk is minimised** (see for example [@bauch2004PNAS] and [@bernstein2022SciAdvances]).
+
+
+---
+
+## 9.1 Modelling structure
+
+We construct a simple modelling pipeline:
+
+1. **Disease dynamics**  
+   A standard SIR model describes infection dynamics in livestock.
+
+2. **Policy intervention**  
+   Vaccination reduces the initial susceptible population.
+
+3. **Spillover risk**  
+   The probability of a human outbreak increases with cumulative infection in livestock.
+
+4. **Economic evaluation**  
+   We compare the cost of vaccination with the expected cost of a human outbreak.
+
+Importantly, we follow **good modelling practice**: the model structure, parameters, and analysis are defined separately.
+
+---
+
+## 9.2 Defining the disease model
+
+First we define the **SIR model dynamics**.  
+The model function contains **no parameter values**; it only defines the process.
+
+```{r}
+library(deSolve)
+library(tidyverse)
+
+sir_model <- function(t, state, parameters) {
+
+  with(as.list(c(state, parameters)), {
+
+    N <- S + I + R
+
+    dS <- -beta * S * I / N
+    dI <-  beta * S * I / N - gamma * I
+    dR <-  gamma * I
+
+    list(c(dS, dI, dR))
+  })
+
+}
+```
+
+## 9.3 Defining model parameters
+
+Next we define the scenario parameters.
+
+```{r}
+params <- list(
+  beta = 0.4,
+  gamma = 0.1,
+
+  N = 10000,
+  outbreak_cost = 1e7,
+  vaccination_unit_cost = 5,
+  spillover_k = 8e-7
+)
+```
+
+These parameters represent:
+disease transmission dynamics
+livestock population size
+vaccination costs
+economic damage of a human outbreak
+
+## 9.4 Simulating a vaccination scenario
+
+Vaccination does not change the disease biology.
+Instead, it reduces the susceptible population at the start of the epidemic.
+
+```{r}
+simulate_sir_vaccination <- function(vaccination_rate, params){
+
+  S0 <- (1 - vaccination_rate) * (params$N - 10)
+  R0 <- vaccination_rate * (params$N - 10)
+  I0 <- 10
+
+  init <- c(S = S0, I = I0, R = R0)
+
+  times <- seq(0,100,by=1)
+
+  out <- as.data.frame(
+    ode(
+      y = init,
+      times = times,
+      func = sir_model,
+      parms = params
+    )
+  )
+    out
+}
+```
+
+The vaccination rate therefore acts as a **policy lever** that changes epidemic dynamics.
+
+## 9.5 Mapping infection to spillover risk
+
+A larger epidemic in livestock increases the risk that a pathogen crosses into humans.
+
+We approximate this with a simple probabilistic relationship:
+
+Pspill​=1−e−k∑I(t)
+
+```{r}
+calculate_spillover_probability <- function(simulation, params){
+
+  total_infected <- sum(simulation$I)
+
+  p_spill <- 1 - exp(-params$spillover_k * total_infected)
+
+  return(p_spill)
+
+}
+```
+
+## 9.6 Economic evaluation of a policy
+
+For each vaccination level we compute:
+
+vaccination cost
+
+expected outbreak cost
+
+total societal cost
+
+
+```{r}
+evaluate_policy <- function(vaccination_rate, params){
+
+  sim <- simulate_sir_vaccination(vaccination_rate, params)
+
+  p_spill <- calculate_spillover_probability(sim, params)
+
+  vacc_cost <- params$N *
+               params$vaccination_unit_cost *
+               vaccination_rate^1.6
+
+  outbreak_cost <- p_spill * params$outbreak_cost
+
+  total_cost <- vacc_cost + outbreak_cost
+
+  tibble(
+    vaccination_rate = vaccination_rate,
+    vaccination_cost = vacc_cost,
+    outbreak_cost = outbreak_cost,
+    total_cost = total_cost
+  )
+
+}
+```
+
+Note that vaccination costs increase nonlinearly with coverage.
+Reaching the final fraction of farms or animals is often disproportionately expensive.
+
+## 9.7 Exploring policy options
+
+We now simulate the system across a range of vaccination levels.
+
+```{r}
+
+coverage_levels <- seq(0,1,by=0.05)
+
+results <- map_dfr(
+  coverage_levels,
+  evaluate_policy,
+  params = params
+)
+
+```
+
+## 9.8 Visualising the economic trade-off
+
+o understand the decision problem we plot the three cost components.
+
+```{r}
+
+library(tidyr)
+
+plot_data <- results %>%
+  pivot_longer(
+    cols = c(vaccination_cost, outbreak_cost, total_cost),
+    names_to = "cost_type",
+    values_to = "cost"
+  )
+
+ggplot(plot_data,
+       aes(x = vaccination_rate,
+           y = cost,
+           colour = cost_type)) +
+
+  geom_line(size = 1.3) +
+  geom_point(size = 2) +
+
+  scale_colour_manual(
+    values = c(
+      vaccination_cost = "forestgreen",
+      outbreak_cost = "firebrick",
+      total_cost = "steelblue"
+    ),
+    labels = c(
+      vaccination_cost = "Vaccination Cost",
+      outbreak_cost = "Expected Outbreak Cost",
+      total_cost = "Total Cost"
+    )
+  ) +
+
+  theme_minimal(base_size = 14) +
+
+  labs(
+    title = "Economic Trade-off in Spillover Prevention",
+    subtitle = "Balancing vaccination investment and outbreak risk",
+    x = "Vaccination coverage",
+    y = "Expected societal cost (£)",
+    colour = "Cost component"
+  )
+
+```
+
+## 9.9 Interpreting the results
+
+The figure illustrates a classic risk management trade-off.
+
+Vaccination cost increases as coverage expands.
+
+Expected outbreak cost decreases because the epidemic becomes smaller.
+
+Total cost combines both effects.
+
+The minimum of the total cost curve represents the economically optimal vaccination strategy.
+
+In practice, policymakers may not choose the exact optimum. Instead they often select policies within a safe range that balances economic efficiency with precaution.
+
+
+
+## References
+
+::: {#refs}
+:::

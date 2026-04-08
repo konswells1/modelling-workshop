@@ -1,0 +1,158 @@
+---
+title: ""
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    css: styles.css
+---
+
+```{r}
+#| label: setup-index
+#| echo: false
+#| warning: false
+#| message: false
+
+# Load packages
+source("scripts/load_packages.R")
+```
+
+
+<!-- Hero Section -->
+<div style="
+  position: relative;           
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3em 2em;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  margin: 2em auto;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  max-width: 800px;
+  width: 90%;
+  box-sizing: border-box;
+  overflow: hidden;            
+">
+
+  <!-- Background image -->
+  <img src="images/sdm_rhinolophus_illustration.jpg" alt="Background"
+       style="
+       position: absolute;
+       top: 0;
+       left: 0;
+       width: 100%;
+       height: 100%;
+       object-fit: cover;
+       opacity: 0.2;           /* adjust transparency */
+       z-index: 0;             /* behind text */
+       " />
+
+  <!-- Main Title -->
+  <h1 style="
+    margin: 0.5em 0;
+    font-size: 2.2em;
+    font-weight: 600;
+    line-height: 1.2;
+    width: 100%;
+    text-align: center;
+  ">
+    Simulating the Future: An Introduction to System Dynamics and Agent-Based Modelling
+  </h1>
+
+  <!-- Short Description --> 
+    <p style="max-width: 700px; font-size: 1.1em; margin-bottom: 1.5em; color: #555;"> 
+    This workshop introduces computational modelling of dynamic systems using R. Participants will learn how to formulate, simulate, and analyse models that describe how complex systems change over time. Through hands-on implementation of differential equation models (including predator–prey and epidemiological systems) and agent-based simulations, we will explore feedbacks, stability, emergence, and uncertainty. By the end of the session, you will be able to translate research questions into formal dynamic models, implement them computationally, and critically evaluate their assumptions and predictive behaviour. 
+    </p> 
+
+  <!-- Instructor and Research Group Info --> 
+  <div style="max-width: 700px; font-size: 1em; color: #333; margin-top: 1em;"> 
+  <p>
+    <strong>Konstans Wells</strong>
+  </p>
+  <p>
+    <strong><a href="https://konswells1.github.io" target="_blank">Biodiversity and Animal Health Ecology (BAHE) Group</a></strong>, Swansea University
+  </p>
+
+  <!-- Logo -->
+  <img src="images/SU-uni-logo.jpg" alt="Modelling Workshop" style="width:120px; max-width: 100%; margin-bottom: 1em; border-radius:   5px;"/>
+
+</div></div> 
+
+<!-- Workshop Highlights -->
+<div style="max-width: 800px; margin: 0 auto; padding: 1em;">
+  <h2>Workshop Highlights</h2>
+  <ul>
+    <li>Develop a systems perspective on dynamic processes and feedbacks</li>
+    <li>Formulate and simulate differential equation models in R (e.g., logistic growth, Lotka–Volterra, SIR)</li>
+    <li>Explore stability, equilibria, thresholds, and tipping points</li>
+    <li>Incorporate stochasticity and examine sensitivity to parameter change</li>
+    <li>Build and analyse simple agent-based models to investigate emergence</li>
+    <li>Critically compare aggregate (ODE) and agent-based approaches</li>
+    <li>Translate your own research questions into computational model structures</li>
+  </ul>
+</div> 
+
+<br>
+
+::: {.callout-note collapse="true" icon="package"}
+### Required R packages for the workshop
+
+Make sure the following packages are **installed and loaded** before proceeding. These will be used throughout the workshop:
+
+- `deSolve` — solving ordinary differential equations (ODE models)
+- `ggplot2` — visualisation of dynamic trajectories and phase plots
+- `tidyverse` — data manipulation and workflow tools
+- `patchwork` — combining multiple plots for model comparison
+- `reshape2` — reshaping simulation output for plotting
+- `animation` — optional: exporting simple simulation animations
+- `gridExtra` — arranging multiple plots
+- `igraph` — representing interaction networks (for ABM extensions)
+
+You can install any missing packages by running:
+
+```{r}
+#| label: packages-install-load
+#| echo: true
+#| message: false
+#| warning: false
+
+# Set CRAN mirror for non-interactive install
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
+# List of required packages
+required_packages <- c(
+  "deSolve", "ggplot2", "tidyverse",
+  "patchwork", "reshape2",
+  "animation", "gridExtra", "igraph"
+)
+
+# Identify packages that are not installed
+missing_packages <- required_packages[!(required_packages %in% installed.packages()[, "Package"])]
+
+# Install missing packages with dependencies
+if (length(missing_packages) > 0) {
+  suppressWarnings(suppressMessages(
+    install.packages(missing_packages, dependencies = TRUE, quiet = TRUE)
+  ))
+}
+
+# Load all required packages
+invisible(lapply(required_packages, function(pkg) {
+  suppressWarnings(suppressMessages(
+    library(pkg, character.only = TRUE)
+  ))
+}))
+```
+:::
+
+::: {.callout-note collapse="true" icon="package"}
+### Open source data and other sources used in this workshop
+
+Non data are used in this workshop
+
+This workshop was build with [Quarto](https://quarto.org/).
+
+:::

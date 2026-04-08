@@ -1,0 +1,335 @@
+---
+title: "2. Foundations of Dynamic Modelling"
+format: html
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+![A simple pile of coins illustrates how dynamic systems evolve through state-dependent rules. Imagine a money bag that earns interest at a rate proportional to the amount of money currently inside. When the balance is small, the interest is modest; as the balance grows, the interest payments grow larger, producing a self-reinforcing effect. Over time, this leads to accelerating growth. This mechanism, where the rate of change depends on the current state, is the same principle underlying many natural and social systems from population growth to disease spread. By connecting a tangible object (coins) to an abstract mathematical rule, we make the invisible architecture of exponential dynamics visible and intuitive. <em>Let the economist in you out —> your piggy bank is a tiny dynamic system!</em>](images/money_growth.png){width="600px"}
+
+<br>
+<br>
+
+
+
+Dynamic modelling requires translating conceptual understanding into formal mathematical structure.\
+In this section we introduce the mathematical language used throughout the workshop.
+
+We focus on:
+
+-   Continuous-time models\
+-   Ordinary differential equations (ODEs)\
+-   Equilibria and stability\
+-   Feedback structure and nonlinearity
+
+------------------------------------------------------------------------
+
+## 2.1 Continuous-Time Change
+
+Many ecological, epidemiological and social processes evolve continuously over time.
+
+Continuous change is represented using derivatives:
+
+$$
+\frac{dX}{dt}
+$$
+
+This denotes the instantaneous rate of change of a variable $X$ with respect to time $t$.
+
+A general one-dimensional dynamic system can be written as:
+
+$$
+\frac{dX}{dt} = f(X)
+$$
+
+where the rate of change depends on the current state of the system.
+
+------------------------------------------------------------------------
+
+## 2.2 From concept to equation
+
+Consider population growth.
+
+Conceptually:
+
+-   Individuals reproduce\
+-   Growth depends on current population size
+
+Mathematically:
+
+$$
+\frac{dN}{dt} = rN
+$$
+
+where:
+
+-   $N$ = population size\
+-   $r$ = per-capita growth rate
+
+The equation encodes the assumption that growth is proportional to abundance.\
+Equations are therefore explicit statements of mechanistic assumptions.
+
+------------------------------------------------------------------------
+
+## 2.4 State variables and parameters
+
+Dynamic systems distinguish clearly between state variables and parameters.
+
+### State Variables
+
+State variables change over time:
+
+-   Population size\
+-   Number infected\
+-   Resource density
+
+Formally represented as:
+
+$$
+\mathbf{X}(t)
+$$
+
+### Parameters
+
+Parameters are fixed quantities governing rates such as:
+
+-   Growth rate $r$ 
+    (e.g., the rate at which a population or quantity increases over time such as exponential population growth or compound interest)
+-   Transmission rate $\beta$\
+    (e.g., the rate at which an infectious disease spreads between individuals in a population)
+-   Diffusion rate (or dispersal rate) $d$
+    (e.g., the rate at which individuals, substances, or quantities spread through space (e.g. movement of organisms in an ecosystem or spread of a chemical in water).
+
+Parameters shape system behaviour but do not evolve within the model, unless they are explicitly modelled as dynamic (e.g., seasonal transmission rates or density-dependent growth).
+
+Maintaining a clear distinction between state variables (which change over time) and parameters (which control those changes) is essential for interpretation, model calibration, and comparison across systems.
+
+------------------------------------------------------------------------
+
+## 2.4 Systems of equations
+
+Most real-world systems consist of multiple interacting entities. These may represent different species, compartments within a population (e.g. health states), or components of a physical or economic system.
+To capture these interactions, models use multiple state variables, each governed by its own equation and linked through shared dependencies.
+
+
+General vector form:
+
+$$
+\frac{d\mathbf{X}}{dt} = f(\mathbf{X}, \boldsymbol{\theta})
+$$
+
+For two interacting variables:
+
+$$
+\frac{dX}{dt} = f(X, Y)
+$$
+
+$$
+\frac{dY}{dt} = g(X, Y)
+$$
+
+Coupling between equations allows the state of one variable to influence the dynamics of another, giving rise to feedback, interdependence, and often nonlinear behaviour.
+
+------------------------------------------------------------------------
+
+## 2.5 Equilibria
+
+An equilibrium (or steady state) occurs when the state of the system no longer changes over time:
+
+$$
+\frac{d\mathbf{X}}{dt} = 0
+$$
+
+At this point, different processes in the system balance exactly, so there is no net change in any state variable.
+
+For example, consider exponential growth:
+
+$$
+\frac{dN}{dt} = rN
+$$
+
+Setting the rate of change to zero gives:
+
+$$
+rN = 0
+$$
+
+which is satisfied when:
+
+$$
+N^* = 0
+$$
+
+This equilibrium corresponds to extinction: if the population reaches zero, it will remain there.
+
+In this basic system, the parameter $r$ determines the dynamics relative to the equilibrium at $N^* = 0$:
+
+- If $r < 0$, the population declines toward zero, so the equilibrium is **attracting** (trajectories move toward it)
+- If $r > 0$, the population grows away from zero, so the equilibrium is **repelling** (trajectories move away from it) 
+- If $r = 0$, the population remains constant at its initial value, and every state is a **neutral equilibrium**.
+
+More generally, equilibria can differ in how the system behaves when slightly perturbed:
+
+- **Stable**: the system returns to equilibrium after a disturbance  
+- **Unstable**: the system moves away from equilibrium  
+- **Neutrally stable**: the system neither returns nor diverges
+
+Understanding the number, location, and stability of equilibria is central to interpreting long-term system behaviour.
+
+------------------------------------------------------------------------
+
+## 2.6 Stability (conceptual introduction)
+
+An equilibrium is stable if the system returns to it after a small perturbation.
+
+For a one-dimensional system:
+
+If
+
+$$
+\frac{dX}{dt} > 0 \quad \text{when} \quad X < X^*
+$$
+
+and
+
+$$
+\frac{dX}{dt} < 0 \quad \text{when} \quad X > X^*
+$$
+
+then $X^*$ is stable.
+
+If the inequalities are reversed, the equilibrium is unstable.
+
+We will explore stability visually in later sections.
+
+------------------------------------------------------------------------
+
+## 2.7 Nonlinearity
+
+A system is nonlinear when change is not proportional to state.
+
+Example (logistic growth):
+
+$$
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right)
+$$
+
+The quadratic term $N^2$ introduces nonlinearity.
+
+Nonlinear systems can produce:
+
+-   Oscillations\
+-   Multiple equilibria\
+-   Threshold effects\
+-   Complex dynamics
+
+Most ecological and epidemiological systems are inherently nonlinear.
+
+------------------------------------------------------------------------
+
+## 2.8 Feedback structure
+
+Feedback determines system behaviour.
+
+### Positive Feedback
+
+Reinforcing process.
+
+Example: population growth proportional to population size.
+
+### Negative Feedback
+
+Regulating process.
+
+Example: density dependence limiting growth.
+
+System behaviour often emerges from the interaction of positive and negative feedbacks.
+
+Understanding feedback structure frequently provides more insight than analytical solution alone.
+
+------------------------------------------------------------------------
+
+## 2.9 Discrete-time representation
+
+Not all systems are best described in continuous time.
+
+Discrete-time form:
+
+$$
+X_{t+1} = f(X_t)
+$$
+
+Used when:
+
+-   Generations are discrete\
+-   Data are collected at fixed intervals\
+-   Agent-based updating is employed
+
+Continuous and discrete models can produce qualitatively different behaviour.
+
+The modelling framework should be chosen deliberately.
+
+------------------------------------------------------------------------
+
+## 2.10 Initial conditions
+
+Dynamic systems require initial values:
+
+$$
+\mathbf{X}(0) = \mathbf{X}_0
+$$
+
+Trajectories depend on both:
+
+-   Model structure\
+-   Initial conditions
+
+In nonlinear systems, small changes in initial conditions may lead to large differences in outcome.
+
+------------------------------------------------------------------------
+
+## 2.11 Dimensional consistency
+
+All variables and parameters must have consistent units.
+
+If:
+
+-   $N$ is measured in individuals\
+-   $t$ is measured in days
+
+then:
+
+-   $r$ must have units of day$^{-1}$
+
+Failure to track units leads to conceptual and numerical errors.
+
+------------------------------------------------------------------------
+
+## 2.12 Model assumptions
+
+Every model embeds structural assumptions, such as:
+
+-   Homogeneous mixing\
+-   Constant parameters\
+-   Closed system boundaries\
+-   No time delays
+
+Assumptions should be stated explicitly.
+
+Unstated assumptions compromise interpretability.
+
+------------------------------------------------------------------------
+
+## 2.13 Summary
+
+Dynamic modelling involves:
+
+-   Identifying state variables\
+-   Formalising mechanisms mathematically\
+-   Analysing equilibria and stability\
+-   Understanding feedback structure\
+-   Recognising the implications of nonlinearity
+
+In the next section, we translate these mathematical representations into executable simulations in R.

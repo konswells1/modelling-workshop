@@ -1,0 +1,492 @@
+---
+title: "4. Ecological Dynamics: from single-species to coupled systems"
+format: html
+bibliography: references/references.bib
+csl: references/chicago-author-date.csl
+execute:
+  echo: true
+  warning: false
+  message: false
+
+---
+
+<br>
+
+
+![In the boreal forests of the North, a rhythmic dance of life and death unfolds between the Canada lynx (*Lynx canadensis*) and the Snowshoe hare (*Lepus americanus*). Historical pelt records from the Hudson’s Bay Company (1875–1925) reveal a remarkable periodicity in the wild: a 10-year cycle defined by a persistent 1–2 year phase lag. This delay, where the predator peak trails the prey, captivated early ecologists, providing the empirical spark for the Lotka–Volterra framework. It suggests a fundamental biological mechanism: the time required for consumed prey to be converted into a new generation of predators. This time series serves as an important bridge from raw observation to mathematical conceptualisation, challenging us to see if simple equations of trophic interaction can truly capture the workings of nature. <em>The hares run first, the lynx follow —> nature’s built-in delay timer.</em>](images/lynx_hare_LV.png){width="600px"}
+
+
+<br>
+<br>
+
+
+This session builds on the numerical foundations developed previously
+and introduces interacting biological systems.
+
+------------------------------------------------------------------------
+
+## 4.1 Density dependence revisited
+
+We begin by recalling the logistic model:
+
+$$
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right)
+$$
+
+where $N$ is the population size, $r$ is the intrinsic growth rate, and
+$K$ is the carrying capacity.
+
+The model incorporates a **negative feedback loop** (self-regulation):\
+
+-   **Positive growth** occurs when $N < K$\
+-   **Density dependence**: population growth diminishes as $N$
+    approaches $K$\
+-   **Stability**: the system converges on - $K$, which acts as a stable
+    equilibrium.
+
+Density dependence here captures the effect of **intraspecific
+competition**, specifically how the crowding of individuals from the
+same population constrains the per capita growth rate. Crucially, while
+**the model parameters (**$r$, $K$) remain constant, this interaction
+drives the **emergent population trajectory**: a sigmoidal convergence
+toward the carrying capacity, dictated by the system's internal
+feedback.
+
+------------------------------------------------------------------------
+
+## 4.2 From single species to interacting species: Lotka–Volterra predator–prey model
+
+
+
+\
+\
+
+
+Natural ecosystems are defined by **coupled interspecific
+interactions**. In the predator-prey context, these are characterised by
+a fitness asymmetry (i.e. differential effects on each species’ growth or reproduction): predators exert a negative pressure on prey
+populations through consumption, while prey provide the essential energy
+flux required for predator recruitment.
+
+The **Lotka-Volterra predator-prey equations** represent the
+foundational framework for describing these coupled dynamics. As a
+minimal nonlinear system, it is the simplest model capable of generating
+endogenous oscillations—cycles emerging purely from the internal
+feedback structure rather than external forcing. This makes it an ideal
+entry point for analysing the non-linear stability and temporal shifts
+inherent in complex dynamic systems.
+
+Independently formulated by Alfred Lotka (1925) [@lotka1925Book; see also @kingsland2015PNAS] and Vito Volterra
+ [@volterra1926Nature], this predator–prey framework stands as a paradigmatic
+cornerstone of theoretical ecology, establishing the first formal
+mathematical treatment of coupled population oscillations.
+
+The system is defined by two coupled first-order ordinary differential
+equations:
+
+Let: - $N$ = Prey population density - $P$ = Predator population density
+
+$$
+\begin{aligned}
+\frac{dN}{dt} &= rN - aNP \\
+\frac{dP}{dt} &= e aNP - mP
+\end{aligned}
+$$
+
+**Parameters:**
+
+-   $r$: Intrinsic growth rate of prey (assuming exponential growth in the absence of predators)\
+-   $a$: Functional response constant (search efficiency or attack rate)\
+-   $e$: Conversion efficiency (often denoted as $e$ or $b$), representing the numerical response of predators per prey consumed\
+-   $m$: Per capita predator mortality rate.\
+
+The model incorporates the following mechanisms:
+
+-   **Prey dynamics**: In the absence of predators, prey grow exponentially ($rN$), assuming resources are non-limiting (contrasting with the logistic model in 4.1)
+-   **Functional response**: Prey loss is determined by the attack
+rate ($a$) and the frequency of encounters ($NP$), following the **principle of mass action**\
+-   **Numerical response**: Predator growth is proportional to prey consumption, scaled by conversion efficiency ($b$)\
+-   **Predator decay**: In the absence of prey, the predator population declines at a constant per capita mortality rate ($m$)\
+-   **Non-linearity**: The product term introduces the non-linearity required to drive the coupled feedback and subsequent oscillations.\
+
+The Lotka-Volterra model can be implemented in R as:
+
+```{r}
+
+library(deSolve)
+
+# Define the model function
+lv_model <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)), {
+    
+    dN <- r * N - a * N * P
+    dP <- e * a * N * P - m * P
+    
+    return(list(c(dN, dP)))
+  })
+}
+
+# Define parameters and initial conditions
+parameters <- c(
+  r = 1.0,
+  a = 0.1,
+  e = 0.1,
+  m = 0.5
+)
+
+state <- c(
+  N = 40,
+  P = 9
+)
+
+times <- seq(0, 200, by = 0.1)
+
+
+# Solve the system
+output_lv <- ode(
+  y = state,
+  times = times,
+  func = lv_model,
+  parms = parameters
+)
+
+# Visualise the time series dynamics
+matplot(output_lv[, "time"],
+        output_lv[, c("N", "P")],
+        type = "l", 
+        lty = 1, 
+        col = c("royalblue", "firebrick"),
+        xlab = "Time", 
+        ylab = "Population Density",
+        main = "Lotka–Volterra Predator–Prey Dynamics")
+legend("topright", 
+       legend = c("Prey (N)", "Predator (P)"), 
+       lty = 1, 
+       col = c("royalblue", "firebrick"),
+       bty = "n")
+
+
+# Use plotly to plot the time series if you are intersted to hover over the data to see exact values at specific time steps
+if (!require("plotly")) install.packages("plotly")
+library(plotly)
+
+# Create an interactive plot
+plot_ly(data = as.data.frame(output_lv), x = ~time) %>%
+  add_lines(y = ~N, name = "Prey", line = list(color = 'royalblue')) %>%
+  add_lines(y = ~P, name = "Predator", line = list(color = 'firebrick')) %>%
+  layout(title = "Interactive Predator-Prey Dynamics",
+         xaxis = list(title = "Time"),
+         yaxis = list(title = "Density"),
+         hovermode = "x unified")
+
+```
+
+
+<br>
+
+The classical Lotka–Volterra model is characterised by neutral stability, resulting in cycles with the following properties:
+
+-    Conservation of Energy: Oscillations persist indefinitely without damping or amplification.
+-   Initial Condition Sensitivity: The amplitude and period of the cycles are determined entirely by the starting densities ($N_0$, $P_0$).
+-   Non-Attracting Equilibrium: The internal fixed point is a centre, not an attractor (limit cycle); the system does not "reset" to a specific trajectory if perturbed.
+-   Structural Instability: While mathematically foundational, the model is often criticised as ecologically unrealistic because the slightest modification to the functional response or the addition of density dependence destroys the neutral cycles.
+
+
+## 4.3 Equilibria of the Lotka–Volterra model
+
+To understand how model structure governs predator–prey dynamics, we examine the **equilibria** (or 'steady states'), which are points at which the populations no longer change over time. By setting the growth equations to zero, we identify the conditions under which the system transitions between growth and decline.
+
+
+### Prey Equilibrium ($\dot{N} = 0$)
+
+We set the prey growth equation to zero and solve for the state variables:
+$$0 = rN - aNP$$
+
+which can be factored as:
+
+$$0 = N(r - aP)$$
+
+This condition is satisfied if either:
+
+-    1.  **Extinction (prey)**: $N = 0$
+-    2.  **Stationary Predator Density**: $P^* = \frac{r}{a}$
+
+
+::: {.callout-tip}
+### Key insight: The prey isocline as a 'control threshold'
+
+The equation $P^* = r/a$ defines the **prey isocline**. This ratio indicates the predator density required to exactly balance prey reproduction:
+
+-    **The suppression ratio**: It demonstrates that the faster the prey grows ($r$), the higher the predator density required to suppress that growth. Conversely, if the predator's attack rate ($a$) is high, fewer predators are needed to keep the prey population in check.
+-    **A top-down threshold**: Think of this as the **Predator Requirement Level**. If the actual predator density ($P$) exceeds this threshold, the top-down pressure on the prey surpasses their reproductive capacity, causing the prey population to decline.
+-    **Vertical independence**: The prey's own density ($N$) does not appear in this equation. In this simple model, the prey equilibrium is determined entirely by the efficiency and mortality of their predator, which is a hallmark of **top-down control**.
+-    **The paradox of enrichment**: Increasing the prey growth rate ($r$), for example through additional resources, does not raise the long-term equilibrium prey density. Instead, it only increases the number of predators ($P^*$) required to maintain balance [@rosenzweig1971Science].
+
+
+
+
+**In short:** The prey isocline tells us exactly how many predators are required to "stop" the prey population from increasing.
+
+:::
+
+
+
+### Predator Equilibrium ($\dot{P} = 0$)
+
+Similarly, for the predator population:
+$$0 = baNP - mP$$
+$$0 = P(baN - m)$$
+
+This condition is satisfied if:
+
+-    1.  **Extinction (predator)**: $P = 0$
+-    2.  **Stationary Prey Density**: $N^* = \frac{m}{ba}$
+
+
+::: {.callout-tip}
+### Key insight: The predator isocline as a 'resource threshold'
+
+The equation $N^* = \frac{m}{ba}$ defines the **predator isocline**. This ratio reveals the specific prey density required to perfectly offset predator deaths:
+
+-   **The maintenance ratio**: If the predator's mortality rate ($m$) increases, a higher prey density is required to maintain the predator population. Conversely, as conversion efficiency ($b$) or attack rate ($a$) increases, the predator can maintain its population on a smaller prey base.
+-   **A bottom-Up threshold**: Think of this as the **minimum resource requirement**. If the actual prey density ($N$) falls below this line, the "bottom-up" energy flux is insufficient to support predator recruitment, causing the predator population to decline.
+-   **Horizontal independence**: Note that the predator's own density ($P$) is absent from this equation. In this foundational model, the predator's equilibrium is determined entirely by how efficiently they can turn a specific number of prey into new offspring.
+-   **The resource paradox**: Even if the predator population is very small, they still require the same threshold of prey ($N^*$) to begin growing. This highlights the absolute dependence of the consumer on its resource base.
+
+**In short:** The predator isocline tells us exactly how many prey are required to "stop" the predator population from declining.
+:::
+
+
+### Visualising dynamics in phase space
+
+
+While time-series plots effectively illustrate temporal oscillations, they offer limited insight into the underlying **topological structure** of the system. To fully characterise the internal mechanics of the predator–prey feedback, we must project the dynamics into **phase space**.
+In this coordinate system, we plot predator density ($P$) as a function of prey density ($N$). 
+Every point in the phase plane represents a **unique state of the entire system** at a specific moment. By transitioning from the time domain to the state-space domain, we can visualise how the populations "orbit" the analytical equilibria derived in the previous section.
+
+```{r}
+#| label: fig-phase-plane
+#| fig-cap: "Phase-plane trajectory showing a closed-loop orbit."
+
+# Plotting Prey (N) vs Predator (P)
+plot(output_lv[, "N"], output_lv[, "P"], 
+     type = "l", 
+     lwd = 2,
+     col = "darkorchid",
+     xlab = "Prey Population (N)", 
+     ylab = "Predator Population (P)",
+     main = "Phase-Plane Trajectory")
+
+# Add the equilibrium point (Fixed Point)
+# N* = m / (b*a), P* = r / a
+fixed_point_N <- parameters["m"] / (parameters["b"] * parameters["a"])
+fixed_point_P <- parameters["r"] / parameters["a"]
+
+points(fixed_point_N, fixed_point_P, col = "red", pch = 19)
+text(fixed_point_N, fixed_point_P, "Fixed Point (Center)", pos = 3, col = "red")
+
+```
+
+##### Interpretation for Dynamic Modelling:
+
+-    **Closed orbits**: Each loop represents a complete cycle. The fact that the orbits are closed confirms the **neutral stability** of the system; the populations return exactly to their previous state every period.
+-    The Center: The red dot represents the non-trivial equilibrium (fixed point). Unlike a stable attractor, the system does not spiral toward this point. Instead, it "orbits" it indefinitely.
+-    **Vector field geometry**:
+        Bottom Right: High prey, low predator
+        Predator population increases.
+        Top Right: High prey, high predator
+        Prey population crashes.
+        Top Left: Low prey, high predator
+        Predator population crashes.
+        Bottom Left: Low prey, low predator
+        Prey population recovers.
+-    Orbital Sensitivity: If you were to change the initial conditions ($N0$, $P0$), the system would track a different "nested" loop. This lack of a limit cycle (a single trajectory that the system attracts to regardless of starting point) is why the model is considered structurally unstable.
+
+
+### Phase-plane analysis: nullclines and nested orbits
+
+To understand the global behaviour of the system, we examine the **nullclines** - the sets of points where the rate of change for a specific population is zero ($\dot{N}=0$ or $\dot{P}=0$).
+
+For the classical Lotka–Volterra model, the non-trivial nullclines are:
+1.  **Prey Nullcline ($\dot{N}=0$):** $P^* = \frac{r}{a}$ (A horizontal line where prey growth is exactly balanced by predation).
+2.  **Predator Nullcline ($\dot{P}=0$):** $N^* = \frac{m}{ba}$ (A vertical line where predator recruitment is exactly balanced by mortality).
+
+```{r}
+#| label: fig-phase-plane-advanced
+#| fig-cap: "Phase-plane analysis with nullclines, nested orbits, and directional flow."
+
+# 1. Simulate a second trajectory with different initial conditions
+state2 <- c(N = 30, P = 15)
+output_lv2 <- ode(y = state2, times = times, func = lv_model, parms = parameters)
+
+# 2. Define Nullclines
+prey_nc <- parameters["r"] / parameters["a"]
+pred_nc <- parameters["m"] / (parameters["b"] * parameters["a"])
+
+# 3. Plotting
+plot(output_lv[, "N"], output_lv[, "P"], type = "l", lwd = 2, col = "darkorchid",
+     xlim = c(0, 120), ylim = c(0, 25),
+     xlab = "Prey Population (N)", ylab = "Predator Population (P)",
+     main = "Phase-Plane: Nullclines & Directional Flow")
+
+# Add nested trajectory
+lines(output_lv2[, "N"], output_lv2[, "P"], lwd = 2, col = "magenta", lty = 2)
+
+# Add Nullclines
+abline(h = prey_nc, col = "firebrick", lwd = 1.5, lty = 3) 
+abline(v = pred_nc, col = "royalblue", lwd = 1.5, lty = 3) 
+
+# 4. Add Directional Flow Arrows
+# Horizontal arrows (Prey change)
+# If P > P_nc, prey decreases (left); If P < P_nc, prey increases (right)
+arrows(x0 = c(80, 20), y0 = c(20, 5), x1 = c(70, 30), y1 = c(20, 5), 
+       length = 0.1, col = "firebrick", lwd = 2)
+
+# Vertical arrows (Predator change)
+# If N > N_nc, pred increases (up); If N < N_nc, pred decreases (down)
+arrows(x0 = c(80, 20), y0 = c(5, 20), x1 = c(80, 20), y1 = c(7, 18), 
+       length = 0.1, col = "royalblue", lwd = 2)
+
+# Add Equilibrium Point
+points(pred_nc, prey_nc, pch = 21, bg = "white", cex = 1.5)
+
+legend("topright", bty = "n", cex = 0.8,
+       legend = c("Trajectory 1", "Trajectory 2", "Prey Nullcline", "Predator Nullcline"),
+       col = c("darkorchid", "magenta", "firebrick", "royalblue"),
+       lty = c(1, 2, 3, 3), lwd = 2)
+
+```
+
+##### Technical Interpretation
+
+-    **Vector field partitioning**: The intersection of the nullclines defines the **fixed point** (equilibrium). These lines partition the phase plane into four quadrants where the signs of the derivatives dictate the "flow":
+    - **Right of the Predator Isocline (Blue)**: Predator population increases ($\dot{P} > 0$).
+    - **Above the Prey Isocline (Red)**: Prey population decreases ($\dot{N} < 0$).
+    - The combination of these directional forces necessitates the **counter-clockwise rotation** observed in the trajectories.
+    
+-    **Nested orbits**: The system is "trapped" in a specific orbit defined by its **initial conditions** ($N_0, P_0$). Because the model lacks a **limit cycle attractor**, it possesses "perfect memory"—the amplitude of the oscillation is strictly preserved unless an external perturbation shifts the system onto a different nested loop.
+
+-    **Orthogonal nullclines**: These perfectly horizontal and vertical lines are a hallmark of the classic Lotka–Volterra model, signifying that predator mortality is independent of predator density and prey growth is independent of prey density. Introducing **prey self-limitation** (as seen in Section 4.1) would "tilt" the prey nullcline, typically transforming the neutrally stable centre into a **stable spiral** (damped oscillations).
+
+
+
+
+
+
+## 4.4 Structural fragility of the classical model
+
+Despite its mathematical elegance, the classical Lotka–Volterra system is **structurally fragile**. This means that the model's qualitative behaviour—specifically the neutral cycles—depends critically on a set of highly idealised assumptions:
+
+    - **Unbounded growth**: Assumes exponential prey growth in the absence of predators (no resource limitation).
+    - **Linear functional response**: Assumes predators never saturate, regardless of prey density (Type I response).
+    - **Mass action/homogeneous mixing**: Assumes individuals interact randomly in a space-less environment.
+    - **Deterministic dynamics**: Ignores stochastic fluctuations that could drive small populations to extinction.
+
+### The Impact of Structural Perturbations
+
+Even minimal modifications to the model's functional form can trigger a **topological shift** in the dynamics. For example, introducing **prey carrying capacity** ($K$) incorporates the intraspecific competition we explored in Section 4.1:
+
+$$
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right) - aNP
+$$
+
+By adding this single term, the system's "memory" is broken. The neutral cycles are typically replaced by:
+
+1.  **Damped oscillations**: The system no longer orbits indefinitely but spirals toward a **stable equilibrium point**.
+2.  **Stable limit cycles**: If predator saturation is also added, the system may oscillate, but it will "forget" its initial conditions and converge on a single, robust trajectory.
+3.  **Bifurcations**: Small changes in $K$ or $r$ can lead to sudden shifts, such as predator extinction or total system collapse.
+
+
+```{r}
+#| label: fig-comparison-trajectories
+#| fig-cap: "Comparing temporal dynamics (Time-Series) and state-space topology (Phase-Plane) between Classical and Modified models."
+#| fig-height: 8
+#| fig-width: 10
+
+# 1. Setup Plotting Layout (2x1 grid)
+par(mfrow = c(2, 1), mar = c(4, 4, 3, 1))
+
+# --- PLOT A: time series (temproal dynamics) ---
+# Plotting the Modified Model results (out_mod)
+plot(out_mod[, "time"], out_mod[, "N"], type = "l", col = "royalblue", 
+     lwd = 2, ylim = c(0, 100), xlab = "Time", ylab = "Population Density",
+     main = "Modified Model: Damped Oscillations (time-series)")
+lines(out_mod[, "time"], out_mod[, "P"], col = "firebrick", lwd = 2)
+
+# Add the analytical equilibrium for comparison
+abline(h = params_mod["m"] / (params_mod["b"] * params_mod["a"]), 
+       col = "royalblue", lty = 3) # N*
+abline(h = params_mod["r"] / params_mod["a"] * (1 - (params_mod["m"] / (params_mod["b"] * params_mod["a"] * params_mod["K"]))), 
+       col = "firebrick", lty = 3) # P* (Modified)
+
+legend("topright", legend = c("Prey (N)", "Predator (P)", "Equilibria"), 
+       col = c("royalblue", "firebrick", "grey"), lty = c(1, 1, 3), bty = "n", cex = 0.8)
+
+# --- PLOT B: phase-plane (topological dynamics) ---
+# Plotting Classical vs Modified
+plot(output_lv[, "N"], output_lv[, "P"], type = "l", lty = 2, col = "grey80",
+     xlim = c(0, 100), ylim = c(0, 25),
+     xlab = "Prey (N)", ylab = "Predator (P)",
+     main = "Phase-Plane: Neutral Cycle vs. Stable Spiral")
+
+# Overlay the modified trajectory
+lines(out_mod[, "N"], out_mod[, "P"], lwd = 2, col = "darkorchid")
+
+# Add the final stable point (The attractor)
+points(tail(out_mod[, "N"], 1), tail(out_mod[, "P"], 1), 
+       pch = 21, bg = "white", col = "darkorchid", cex = 1.5, lwd = 2)
+
+legend("topright", bty = "n", cex = 0.8,
+       legend = c("Classical (Neutral Cycle)", "Modified (Stable Spiral)", "Stable Attractor"),
+       col = c("grey80", "darkorchid", "darkorchid"), lty = c(2, 1, NA), 
+       pch = c(NA, NA, 21), pt.bg = c(NA, NA, "white"))
+
+# Reset layout
+par(mfrow = c(1, 1))
+```
+
+### Interpretation: The Impact of Self-Limitation
+
+By incorporating prey density dependence, we fundamentally alter the model's topology:
+
+    - **Damped Oscillations (Temporal Domain)**: In the time-series plot, notice the progressive attenuation of peak amplitudes. This represents **damped oscillations**, where the negative feedback from prey self-limitation acts as a "stabilising brake" on the system's inherent tendency to oscillate.
+    - **The Global Attractor (State-Space Domain)**: In the phase-plane, the trajectory no longer forms a closed orbit. Instead, it spirals inwards towards a single coordinate. In dynamical systems theory, this fixed point is a **stable focus**—an attractor that "pulls" trajectories from its surrounding basin.
+    - **Asymptotic Stability**: Unlike the classical model, which "remembers" its starting state ($N_0, P_0$), this modified system exhibits **asymptotic stability**. It eventually "forgets" its initial conditions and converges to the same equilibrium point, regardless of the starting densities.
+    - **Ecological Robustness**: This transition demonstrates that **intraspecific competition** (density dependence) is a powerful stabilising force. It prevents the structurally fragile, perfectly conserved cycles of the original Lotka–Volterra model, making the system more resilient to external perturbations.
+
+
+
+## 4.5 Summary: from feedback to frameworks
+
+As we conclude our exploration of ecological dynamics, it is essential to reflect on how these foundational models connect to the broader themes of dynamic modelling.
+
+### 1. Endogenous dynamics and state-dependence
+Whether in the logistic growth model (single-species) or the Lotka–Volterra system (coupled species), the defining characteristic is **state-dependence**, where the current densities determine the future rate of change:
+    - Negative State-Dependence (Self-Regulation): In the logistic model, intraspecific density dependence acts as a stabilising force. The growth rate is conditional on the current population size relative to, driving the system towards equilibrium.
+    - Coupled State-Dependence: Interspecific predator–prey interactions represent a system of coupled transitions. The change in the predator population is explicitly dependent on the current state of the prey (and vice versa), generating the emergent oscillations characteristic of complex biological systems.
+
+### 2. Structural sensitivity vs. empirical reality
+We have seen that the **classical Lotka–Volterra** model is a "paradigmatic baseline"—mathematically elegant but **structurally fragile**. 
+
+*   **Reflection**: In your own research, if you observe a pattern (such as an oscillation), is it an **emergent property** of the system's internal feedback, or is it driven by **external forcing** (e.g. seasonal changes)? Choosing the correct model depends on identifying the true driver of change.
+
+### 3. Scaling the paradigm: from **ODEs** to **ABMs**
+The ODEs studied here assume **homogeneous mixing** (the "mean-field" assumption). As we move towards **Agent-Based Modelling (ABM)** later in the workshop, consider how individual heterogeneity or spatial constraints might require a transition from these continuous differential equations to discrete, rule-based logic.
+
+We now move from ecological interactions to **epidemiological systems (SIR)**. We will see that host–pathogen interactions create analogous feedback loops, governed by the same mathematical principles of transmission, recovery, and threshold densities.
+
+
+
+## References
+
+::: {#refs}
+:::
+
+
+
+
+
+
+
+
+

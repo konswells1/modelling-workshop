@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2. Foundations of Dynamic Modelling – Modelling-Workshop</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/model_favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dc55a5b9e770e841cd82e46aadbfb9b0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo light-content">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modelling-Workshop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-foundations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Foundations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-foundations">    
+        <li>
+    <a class="dropdown-item" href="./page_1_Introduction.html">
+ <span class="dropdown-text">Introduction &amp; Systems Thinking</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_2_Foundations.html">
+ <span class="dropdown-text">Foundations of Dynamic Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_3_ODE_in_R.html">
+ <span class="dropdown-text">Implementing ODE Models in R</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-modelling-paradigms--applications" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Modelling Paradigms &amp; Applications</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-modelling-paradigms--applications">    
+        <li>
+    <a class="dropdown-item" href="./page_4_EcologicalModels.html">
+ <span class="dropdown-text">Ecological Dynamics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_5_SIR_Model.html">
+ <span class="dropdown-text">Epidemiological Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_6_CoupledSystems.html">
+ <span class="dropdown-text">Coupled Systems</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_7_ABM.html">
+ <span class="dropdown-text">Agent-Based Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_8_ModelComparison.html">
+ <span class="dropdown-text">Comparing ODE and ABM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_9_CrossDisciplinary.html">
+ <span class="dropdown-text">One Health Case Study</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-evaluation--research-standards" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Evaluation &amp; Research Standards</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-evaluation--research-standards">    
+        <li>
+    <a class="dropdown-item" href="./page_10_ModelStandards.html">
+ <span class="dropdown-text">Model Evaluation &amp; Sensitivity</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#continuous-time-change" id="toc-continuous-time-change" class="nav-link active" data-scroll-target="#continuous-time-change">2.1 Continuous-Time Change</a></li>
+  <li><a href="#from-concept-to-equation" id="toc-from-concept-to-equation" class="nav-link" data-scroll-target="#from-concept-to-equation">2.2 From concept to equation</a></li>
+  <li><a href="#state-variables-and-parameters" id="toc-state-variables-and-parameters" class="nav-link" data-scroll-target="#state-variables-and-parameters">2.4 State variables and parameters</a>
+  <ul class="collapse">
+  <li><a href="#state-variables" id="toc-state-variables" class="nav-link" data-scroll-target="#state-variables">State Variables</a></li>
+  <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
+  </ul></li>
+  <li><a href="#systems-of-equations" id="toc-systems-of-equations" class="nav-link" data-scroll-target="#systems-of-equations">2.4 Systems of equations</a></li>
+  <li><a href="#equilibria" id="toc-equilibria" class="nav-link" data-scroll-target="#equilibria">2.5 Equilibria</a></li>
+  <li><a href="#stability-conceptual-introduction" id="toc-stability-conceptual-introduction" class="nav-link" data-scroll-target="#stability-conceptual-introduction">2.6 Stability (conceptual introduction)</a></li>
+  <li><a href="#nonlinearity" id="toc-nonlinearity" class="nav-link" data-scroll-target="#nonlinearity">2.7 Nonlinearity</a></li>
+  <li><a href="#feedback-structure" id="toc-feedback-structure" class="nav-link" data-scroll-target="#feedback-structure">2.8 Feedback structure</a>
+  <ul class="collapse">
+  <li><a href="#positive-feedback" id="toc-positive-feedback" class="nav-link" data-scroll-target="#positive-feedback">Positive Feedback</a></li>
+  <li><a href="#negative-feedback" id="toc-negative-feedback" class="nav-link" data-scroll-target="#negative-feedback">Negative Feedback</a></li>
+  </ul></li>
+  <li><a href="#discrete-time-representation" id="toc-discrete-time-representation" class="nav-link" data-scroll-target="#discrete-time-representation">2.9 Discrete-time representation</a></li>
+  <li><a href="#initial-conditions" id="toc-initial-conditions" class="nav-link" data-scroll-target="#initial-conditions">2.10 Initial conditions</a></li>
+  <li><a href="#dimensional-consistency" id="toc-dimensional-consistency" class="nav-link" data-scroll-target="#dimensional-consistency">2.11 Dimensional consistency</a></li>
+  <li><a href="#model-assumptions" id="toc-model-assumptions" class="nav-link" data-scroll-target="#model-assumptions">2.12 Model assumptions</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">2.13 Summary</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content column-page-right" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">2. Foundations of Dynamic Modelling</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-right">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/money_growth.png" class="img-fluid figure-img" width="600"></p>
+<figcaption>A simple pile of coins illustrates how dynamic systems evolve through state-dependent rules. Imagine a money bag that earns interest at a rate proportional to the amount of money currently inside. When the balance is small, the interest is modest; as the balance grows, the interest payments grow larger, producing a self-reinforcing effect. Over time, this leads to accelerating growth. This mechanism, where the rate of change depends on the current state, is the same principle underlying many natural and social systems from population growth to disease spread. By connecting a tangible object (coins) to an abstract mathematical rule, we make the invisible architecture of exponential dynamics visible and intuitive. <em>Let the economist in you out —&gt; your piggy bank is a tiny dynamic system!</em></figcaption>
+</figure>
+</div>
+<p><br> <br></p>
+<p>Dynamic modelling requires translating conceptual understanding into formal mathematical structure.<br>
+In this section we introduce the mathematical language used throughout the workshop.</p>
+<p>We focus on:</p>
+<ul>
+<li>Continuous-time models<br>
+</li>
+<li>Ordinary differential equations (ODEs)<br>
+</li>
+<li>Equilibria and stability<br>
+</li>
+<li>Feedback structure and nonlinearity</li>
+</ul>
+<hr>
+<section id="continuous-time-change" class="level2">
+<h2 class="anchored" data-anchor-id="continuous-time-change">2.1 Continuous-Time Change</h2>
+<p>Many ecological, epidemiological and social processes evolve continuously over time.</p>
+<p>Continuous change is represented using derivatives:</p>
+<p><span class="math display">\[
+\frac{dX}{dt}
+\]</span></p>
+<p>This denotes the instantaneous rate of change of a variable <span class="math inline">\(X\)</span> with respect to time <span class="math inline">\(t\)</span>.</p>
+<p>A general one-dimensional dynamic system can be written as:</p>
+<p><span class="math display">\[
+\frac{dX}{dt} = f(X)
+\]</span></p>
+<p>where the rate of change depends on the current state of the system.</p>
+<hr>
+</section>
+<section id="from-concept-to-equation" class="level2">
+<h2 class="anchored" data-anchor-id="from-concept-to-equation">2.2 From concept to equation</h2>
+<p>Consider population growth.</p>
+<p>Conceptually:</p>
+<ul>
+<li>Individuals reproduce<br>
+</li>
+<li>Growth depends on current population size</li>
+</ul>
+<p>Mathematically:</p>
+<p><span class="math display">\[
+\frac{dN}{dt} = rN
+\]</span></p>
+<p>where:</p>
+<ul>
+<li><span class="math inline">\(N\)</span> = population size<br>
+</li>
+<li><span class="math inline">\(r\)</span> = per-capita growth rate</li>
+</ul>
+<p>The equation encodes the assumption that growth is proportional to abundance.<br>
+Equations are therefore explicit statements of mechanistic assumptions.</p>
+<hr>
+</section>
+<section id="state-variables-and-parameters" class="level2">
+<h2 class="anchored" data-anchor-id="state-variables-and-parameters">2.4 State variables and parameters</h2>
+<p>Dynamic systems distinguish clearly between state variables and parameters.</p>
+<section id="state-variables" class="level3">
+<h3 class="anchored" data-anchor-id="state-variables">State Variables</h3>
+<p>State variables change over time:</p>
+<ul>
+<li>Population size<br>
+</li>
+<li>Number infected<br>
+</li>
+<li>Resource density</li>
+</ul>
+<p>Formally represented as:</p>
+<p><span class="math display">\[
+\mathbf{X}(t)
+\]</span></p>
+</section>
+<section id="parameters" class="level3">
+<h3 class="anchored" data-anchor-id="parameters">Parameters</h3>
+<p>Parameters are fixed quantities governing rates such as:</p>
+<ul>
+<li>Growth rate <span class="math inline">\(r\)</span> (e.g., the rate at which a population or quantity increases over time such as exponential population growth or compound interest)</li>
+<li>Transmission rate <span class="math inline">\(\beta\)</span><br>
+(e.g., the rate at which an infectious disease spreads between individuals in a population)</li>
+<li>Diffusion rate (or dispersal rate) <span class="math inline">\(d\)</span> (e.g., the rate at which individuals, substances, or quantities spread through space (e.g.&nbsp;movement of organisms in an ecosystem or spread of a chemical in water).</li>
+</ul>
+<p>Parameters shape system behaviour but do not evolve within the model, unless they are explicitly modelled as dynamic (e.g., seasonal transmission rates or density-dependent growth).</p>
+<p>Maintaining a clear distinction between state variables (which change over time) and parameters (which control those changes) is essential for interpretation, model calibration, and comparison across systems.</p>
+<hr>
+</section>
+</section>
+<section id="systems-of-equations" class="level2">
+<h2 class="anchored" data-anchor-id="systems-of-equations">2.4 Systems of equations</h2>
+<p>Most real-world systems consist of multiple interacting entities. These may represent different species, compartments within a population (e.g.&nbsp;health states), or components of a physical or economic system. To capture these interactions, models use multiple state variables, each governed by its own equation and linked through shared dependencies.</p>
+<p>General vector form:</p>
+<p><span class="math display">\[
+\frac{d\mathbf{X}}{dt} = f(\mathbf{X}, \boldsymbol{\theta})
+\]</span></p>
+<p>For two interacting variables:</p>
+<p><span class="math display">\[
+\frac{dX}{dt} = f(X, Y)
+\]</span></p>
+<p><span class="math display">\[
+\frac{dY}{dt} = g(X, Y)
+\]</span></p>
+<p>Coupling between equations allows the state of one variable to influence the dynamics of another, giving rise to feedback, interdependence, and often nonlinear behaviour.</p>
+<hr>
+</section>
+<section id="equilibria" class="level2">
+<h2 class="anchored" data-anchor-id="equilibria">2.5 Equilibria</h2>
+<p>An equilibrium (or steady state) occurs when the state of the system no longer changes over time:</p>
+<p><span class="math display">\[
+\frac{d\mathbf{X}}{dt} = 0
+\]</span></p>
+<p>At this point, different processes in the system balance exactly, so there is no net change in any state variable.</p>
+<p>For example, consider exponential growth:</p>
+<p><span class="math display">\[
+\frac{dN}{dt} = rN
+\]</span></p>
+<p>Setting the rate of change to zero gives:</p>
+<p><span class="math display">\[
+rN = 0
+\]</span></p>
+<p>which is satisfied when:</p>
+<p><span class="math display">\[
+N^* = 0
+\]</span></p>
+<p>This equilibrium corresponds to extinction: if the population reaches zero, it will remain there.</p>
+<p>In this basic system, the parameter <span class="math inline">\(r\)</span> determines the dynamics relative to the equilibrium at <span class="math inline">\(N^* = 0\)</span>:</p>
+<ul>
+<li>If <span class="math inline">\(r &lt; 0\)</span>, the population declines toward zero, so the equilibrium is <strong>attracting</strong> (trajectories move toward it)</li>
+<li>If <span class="math inline">\(r &gt; 0\)</span>, the population grows away from zero, so the equilibrium is <strong>repelling</strong> (trajectories move away from it)</li>
+<li>If <span class="math inline">\(r = 0\)</span>, the population remains constant at its initial value, and every state is a <strong>neutral equilibrium</strong>.</li>
+</ul>
+<p>More generally, equilibria can differ in how the system behaves when slightly perturbed:</p>
+<ul>
+<li><strong>Stable</strong>: the system returns to equilibrium after a disturbance<br>
+</li>
+<li><strong>Unstable</strong>: the system moves away from equilibrium<br>
+</li>
+<li><strong>Neutrally stable</strong>: the system neither returns nor diverges</li>
+</ul>
+<p>Understanding the number, location, and stability of equilibria is central to interpreting long-term system behaviour.</p>
+<hr>
+</section>
+<section id="stability-conceptual-introduction" class="level2">
+<h2 class="anchored" data-anchor-id="stability-conceptual-introduction">2.6 Stability (conceptual introduction)</h2>
+<p>An equilibrium is stable if the system returns to it after a small perturbation.</p>
+<p>For a one-dimensional system:</p>
+<p>If</p>
+<p><span class="math display">\[
+\frac{dX}{dt} &gt; 0 \quad \text{when} \quad X &lt; X^*
+\]</span></p>
+<p>and</p>
+<p><span class="math display">\[
+\frac{dX}{dt} &lt; 0 \quad \text{when} \quad X &gt; X^*
+\]</span></p>
+<p>then <span class="math inline">\(X^*\)</span> is stable.</p>
+<p>If the inequalities are reversed, the equilibrium is unstable.</p>
+<p>We will explore stability visually in later sections.</p>
+<hr>
+</section>
+<section id="nonlinearity" class="level2">
+<h2 class="anchored" data-anchor-id="nonlinearity">2.7 Nonlinearity</h2>
+<p>A system is nonlinear when change is not proportional to state.</p>
+<p>Example (logistic growth):</p>
+<p><span class="math display">\[
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right)
+\]</span></p>
+<p>The quadratic term <span class="math inline">\(N^2\)</span> introduces nonlinearity.</p>
+<p>Nonlinear systems can produce:</p>
+<ul>
+<li>Oscillations<br>
+</li>
+<li>Multiple equilibria<br>
+</li>
+<li>Threshold effects<br>
+</li>
+<li>Complex dynamics</li>
+</ul>
+<p>Most ecological and epidemiological systems are inherently nonlinear.</p>
+<hr>
+</section>
+<section id="feedback-structure" class="level2">
+<h2 class="anchored" data-anchor-id="feedback-structure">2.8 Feedback structure</h2>
+<p>Feedback determines system behaviour.</p>
+<section id="positive-feedback" class="level3">
+<h3 class="anchored" data-anchor-id="positive-feedback">Positive Feedback</h3>
+<p>Reinforcing process.</p>
+<p>Example: population growth proportional to population size.</p>
+</section>
+<section id="negative-feedback" class="level3">
+<h3 class="anchored" data-anchor-id="negative-feedback">Negative Feedback</h3>
+<p>Regulating process.</p>
+<p>Example: density dependence limiting growth.</p>
+<p>System behaviour often emerges from the interaction of positive and negative feedbacks.</p>
+<p>Understanding feedback structure frequently provides more insight than analytical solution alone.</p>
+<hr>
+</section>
+</section>
+<section id="discrete-time-representation" class="level2">
+<h2 class="anchored" data-anchor-id="discrete-time-representation">2.9 Discrete-time representation</h2>
+<p>Not all systems are best described in continuous time.</p>
+<p>Discrete-time form:</p>
+<p><span class="math display">\[
+X_{t+1} = f(X_t)
+\]</span></p>
+<p>Used when:</p>
+<ul>
+<li>Generations are discrete<br>
+</li>
+<li>Data are collected at fixed intervals<br>
+</li>
+<li>Agent-based updating is employed</li>
+</ul>
+<p>Continuous and discrete models can produce qualitatively different behaviour.</p>
+<p>The modelling framework should be chosen deliberately.</p>
+<hr>
+</section>
+<section id="initial-conditions" class="level2">
+<h2 class="anchored" data-anchor-id="initial-conditions">2.10 Initial conditions</h2>
+<p>Dynamic systems require initial values:</p>
+<p><span class="math display">\[
+\mathbf{X}(0) = \mathbf{X}_0
+\]</span></p>
+<p>Trajectories depend on both:</p>
+<ul>
+<li>Model structure<br>
+</li>
+<li>Initial conditions</li>
+</ul>
+<p>In nonlinear systems, small changes in initial conditions may lead to large differences in outcome.</p>
+<hr>
+</section>
+<section id="dimensional-consistency" class="level2">
+<h2 class="anchored" data-anchor-id="dimensional-consistency">2.11 Dimensional consistency</h2>
+<p>All variables and parameters must have consistent units.</p>
+<p>If:</p>
+<ul>
+<li><span class="math inline">\(N\)</span> is measured in individuals<br>
+</li>
+<li><span class="math inline">\(t\)</span> is measured in days</li>
+</ul>
+<p>then:</p>
+<ul>
+<li><span class="math inline">\(r\)</span> must have units of day<span class="math inline">\(^{-1}\)</span></li>
+</ul>
+<p>Failure to track units leads to conceptual and numerical errors.</p>
+<hr>
+</section>
+<section id="model-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="model-assumptions">2.12 Model assumptions</h2>
+<p>Every model embeds structural assumptions, such as:</p>
+<ul>
+<li>Homogeneous mixing<br>
+</li>
+<li>Constant parameters<br>
+</li>
+<li>Closed system boundaries<br>
+</li>
+<li>No time delays</li>
+</ul>
+<p>Assumptions should be stated explicitly.</p>
+<p>Unstated assumptions compromise interpretability.</p>
+<hr>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">2.13 Summary</h2>
+<p>Dynamic modelling involves:</p>
+<ul>
+<li>Identifying state variables<br>
+</li>
+<li>Formalising mechanisms mathematically<br>
+</li>
+<li>Analysing equilibria and stability<br>
+</li>
+<li>Understanding feedback structure<br>
+</li>
+<li>Recognising the implications of nonlinearity</li>
+</ul>
+<p>In the next section, we translate these mathematical representations into executable simulations in R.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/konswells1\.github\.io\/Modelling-Workshop");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><a href="https://konswells1.github.io">Konstans Wells</a>, Swansea University, 2025</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>License: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

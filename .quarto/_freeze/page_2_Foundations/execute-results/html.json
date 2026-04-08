@@ -1,0 +1,17 @@
+{
+  "hash": "c1ea823716741b6df824a27f3a3d5889",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"2. Foundations of Dynamic Modelling\"\nformat: html\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n# Data preparation for XXXXXX\n\nXXXXXXXX.\n\n::: {.callout-note collapse=\"true\" icon=\"package\"}\n### XXXXXXXX\n\nXXXXXXX.\n\n:::\n\n\n\n<br>\n\n### XXXXXXX\n\n\n\n",
+    "supporting": [
+      "page_2_Foundations_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

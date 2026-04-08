@@ -78,5 +78,41 @@
   },
   "SDM_Book.qmd": {
     "SDM_Book.tex": "78ac670c"
+  },
+  "page_4_EcologicalModels.qmd.qmd": {
+    "page_4_EcologicalModels.qmd.html": "e58f5932"
+  },
+  "page_1_Introduction.qmd": {
+    "page_1_Introduction.html": "901a4aa7"
+  },
+  "page_2_Foundations.qmd": {
+    "page_2_Foundations.html": "d673be92"
+  },
+  "page_3_ODE_in_R.qmd": {
+    "page_3_ODE_in_R.html": "5254e381"
+  },
+  "page_4_EcologicalModels.qmd": {
+    "page_4_EcologicalModels.html": "bcd6cefa"
+  },
+  "page_5_SIR_Model.qmd": {
+    "page_5_SIR_Model.html": "4e0aecb7"
+  },
+  "page_6_CoupledSystems.qmd": {
+    "page_6_CoupledSystems.html": "5181e24b"
+  },
+  "page_7_ABM.qmd": {
+    "page_7_ABM.html": "592396b8"
+  },
+  "page_8_ModelComparison.qmd": {
+    "page_8_ModelComparison.html": "dfc33dd0"
+  },
+  "page_9_CrossDisciplinary.qmd": {
+    "page_9_CrossDisciplinary.html": "bad97539"
+  },
+  "page_10_ModelStandards.qmd": {
+    "page_10_ModelStandards.html": "db068ab9"
+  },
+  "page_9xxx_CrossDisciplinary_OLD.qmd": {
+    "page_9xxx_CrossDisciplinary_OLD.html": "da83b057"
   }
 }

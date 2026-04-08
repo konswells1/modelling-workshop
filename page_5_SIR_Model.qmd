@@ -1,0 +1,318 @@
+---
+title: "5. Epidemiological models: state-dependent transitions"
+format: html
+bibliography: references/references.bib
+csl: references/chicago-author-date.csl
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+
+## 5.1 The SIR Framework: Host-pathogen interactions
+
+![In the densely populated streets of early 20th-century Bombay, a distinct biological rhythm was recorded: the rising and falling curve of a plague outbreak. Historical data from the 1905–1906 epidemic revealed a predictable yet puzzling geometry—an exponential surge followed by an eventual collapse, occurring long before the pathogen had reached every inhabitant. This phenomenon, where an outbreak seemingly 'runs out of fuel' despite a surplus of hosts, captivated Kermack and McKendrick [@kermack1927; @kermack1932], providing the empirical spark for the SIR framework. It suggests a fundamental mechanism of population flux: a system of interconnected 'pools' where the speed of an outbreak is dictated by the rate of contact, and its end by the rate of recovery. By conceptualising a population as a series of states (Susceptible, Infected, and Recovered) we move from static medical observations to a dynamic mathematical description. This transition challenges us to see if simple rules of movement between these three pools can truly capture the invisible architecture of an outbreak.](images/SIR_bombay.epidemic.jpg){width="600px"}
+
+<br>
+<br>
+
+In the previous session, we explicitly modelled the predator as a second population. In basic epidemiological models, we often simplify this coupling. We track the different **states** of the host population regarding their infection status, while the pathogen is represented implicitly through transition parameters ($\beta$).
+
+This framework is particularly suitable for **microparasites** (e.g. viruses and bacteria) where the individual parasite count is less important than the binary state of the host: **Susceptible ($S$)**, **Infectious ($I$)**, or **Recovered/Removed ($R$)**.
+
+### The mathematical structure of the SIR model
+
+For a closed population of constant size $N = S + I + R$, the epidemic dynamics are described by the following system of ordinary differential equations:
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= -\beta SI \\
+\frac{dI}{dt} &= \beta SI - \gamma I \\
+\frac{dR}{dt} &= \gamma I
+\end{aligned}
+$$
+
+**Where:**
+- $\beta$ is the **transmission rate**, representing the effective rate at which susceptible individuals become infected through contact with infectious individuals
+- $\gamma$ is the **recovery rate**, with $1/\gamma$ corresponding to the average duration of the infectious period.
+
+::: {.callout-note}
+### Conservation of mass
+Because the population is constant ($\frac{dN}{dt} = 0$), one of the equations in the SIR system is mathematically redundant. Once $S(t)$ and $I(t)$ are known, the recovered compartment is simply $R(t) = N - S(t) - I(t)$. 
+
+This illustrates a **closed, coupled system**, in which individuals are conserved as they transition between compartments.
+
+:::
+
+<br>
+
+
+## 5.2 Implementation of the SIR model in R
+
+We can implement this state-transition model using the same `deSolve` logic applied to ecological dynamics.
+
+```{r}
+#| label: sir-model
+library(deSolve)
+library(ggplot2)
+library(tidyr)
+
+# Define the SIR function
+sir_model <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)), {
+    # Transitions
+    dS <- -beta * S * I
+    dI <-  beta * S * I - gamma * I
+    dR <-  gamma * I
+    return(list(c(dS, dI, dR)))
+  })
+}
+
+# Parameters and initial conditions
+params_sir <- c(beta = 0.001, gamma = 0.1)
+inits_sir  <- c(S = 499, I = 1, R = 0)
+times      <- seq(0, 100, by = 1)
+
+# Numerical integration
+out_sir <- as.data.frame(ode(y = inits_sir, times = times, 
+                             func = sir_model, parms = params_sir))
+
+# Visualisation
+out_long <- pivot_longer(out_sir, cols = c("S", "I", "R"), 
+                         names_to = "State", values_to = "Count")
+
+ggplot(out_long, aes(x = time, y = Count, color = State)) +
+  geom_line(size = 1.2) +
+  theme_minimal() +
+  scale_color_manual(values = c("S" = "royalblue", "I" = "firebrick", "R" = "forestgreen")) +
+  labs(title = "SIR Epidemic Trajectory",
+       x = "Time", y = "Number of Individuals")
+
+```
+
+
+## 5.3 The basic reproductive number ($R_0$)
+
+A central concept in epidemiology is the basic reproductive number, **$R_0$**, which represents the expected number of secondary infections produced by a single infectious individual in a completely susceptible population. It provides a threshold criterion for the potential spread of an infection and underpins much of modern infectious disease modelling [@diekmann2010JRSocInterface].
+
+From the differential equation describing the infectious compartment ($\frac{dI}{dt} = \beta SI - \gamma I$), an epidemic can occur only if the number of infected individuals initially increases, that is:
+
+$$\beta SI - \gamma I > 0$$
+
+Factoring out $I$, we see that the infection grows whenever: $\beta S > \gamma$, or equivalently $\frac{\beta S}{\gamma} > 1$. 
+
+At the start of an outbreak ($t=0$), the entire population is assumed susceptible ($S \approx N$). Hence, the basic reproductive number $R_0$ is defined as:
+
+$$R_0 = \frac{\beta N}{\gamma}$$
+
+::: {.callout-important}
+### Threshold behaviour
+
+The value of $R_0$ determines whether an infection can invade a population:
+
+If $R_0 > 1$, the pathogen can spread, potentially leading to an epidemic.
+If $R_0 < 1$, the infection will die out.
+
+This corresponds to a **transcritical bifurcation**, representing a qualitative change in the system’s stability governed by the balance between transmission and recovery.
+
+```{r}
+#| label: calculate-r0
+# Calculate R0 based on initial susceptible population and parameters
+N_total <- sum(inits_sir)
+R0_value <- (params_sir["beta"] * N_total) / params_sir["gamma"]
+
+cat("Calculated R0 for this simulation:", round(R0_value, 2))
+```
+:::
+
+
+::: {.callout-note}
+### From dynamics to data: the **Epidemic Curve**
+
+In practice, researchers rarely observe the entire 'Infected' compartment ($I$) at once. Instead, surveillance data usually records **incidence**: the number of new cases occurring within a specific time interval. This is known as the **Epidemic Curve**.
+
+In our SIR model, the incidence rate at any time $t$ is defined by the transmission term:
+$$\text{Incidence}(t) = \beta S(t) I(t)$$
+
+Deriving these summary measures is essential for translating theoretical models into actionable public health metrics.
+
+```{r}
+#| label: epidemic-curve
+#| fig-height: 4
+
+# Calculate daily incidence and cumulative cases from the ODE output
+out_sir$incidence <- params_sir["beta"] * out_sir$S * out_sir$I
+out_sir$cumulative <- cumsum(out_sir$incidence)
+
+# Visualise the translation from 'State' to 'Summary Measure'
+library(patchwork) # For combining plots
+
+p1 <- ggplot(out_sir, aes(x = time, y = incidence)) +
+  geom_area(fill = "firebrick", alpha = 0.3) +
+  geom_line(color = "firebrick", size = 1) +
+  labs(title = "Incidence (The Epidemic Curve)", 
+       subtitle = "New cases per time step",
+       x = "Time", y = "New Cases") +
+  theme_minimal()
+
+p2 <- ggplot(out_sir, aes(x = time, y = cumulative)) +
+  geom_line(color = "darkorchid", size = 1) +
+  labs(title = "Cumulative Infections", 
+       subtitle = "Total burden over time",
+       x = "Time", y = "Total Cases") +
+  theme_minimal()
+
+out_sir$I_norm    <- out_sir$I / max(out_sir$I)
+out_sir$inc_norm  <- out_sir$incidence / max(out_sir$incidence)
+
+
+p1 + p2
+
+
+```
+
+### Why this matters for your research
+
+Translating theoretical ODEs into measurable summary statistics is a core skill in dynamic modelling. Understanding these "emergent patterns" is vital for the following reasons:
+
+-   **Stocks vs. Flows**: In your research, distinguish between **Prevalence** (the stock: how many individuals are currently in state $I$) and **Incidence** (the flow: how many individuals are entering state $I$ at time $t$). The peak of the **Incidence** curve (the daily "new cases") almost always precedes the peak of the **Prevalence** curve.
+-   **Empirical Alignment**: Most real-world datasets are **incidence-based** (e.g. daily hospital admissions or weekly wildlife carcass counts). Recognising that the term $\beta SI$ in your model generates this observable "flow" is the first step toward **model fitting** and **parameter estimation**.
+-   **Calculating the 'Attack Rate'**: The final level (asymptote) of the cumulative incidence curve represents the **total disease burden**. This tells you the proportion of the population that was ever infected during the outbreak—a critical measure for assessing the overall impact of a system perturbation.
+-   **The Lead-Time Effect**: Because incidence peaks earlier than prevalence, it serves as a **leading indicator**. In any coupled system, monitoring the *rate of change* (the flow) provides earlier warning signs than monitoring the *current state* (the stock).
+-  **Decoupling Growth from Burden**: A critical insight for actionable interpretation is that **incidence can halt while prevalence remains high**. In an epidemic, a stop in new infections (zero incidence) indicates the spread has been contained, even if the "stock" of infected individuals remains significant. Recognising this decoupling is essential for identifying the true **inflection point** of an intervention's success, long before the total burden begins to clear.
+
+```{r}
+#| label: lead-lime effect
+#| fig-height: 4
+#| 
+# Plot The lead-time effect
+# We scale both to their maximum value to compare temporal alignment
+out_sir$I_norm    <- out_sir$I / max(out_sir$I)
+out_sir$inc_norm  <- out_sir$incidence / max(out_sir$incidence)
+
+p3 <- ggplot(out_sir) +
+  geom_line(aes(x = time, y = I_norm, color = "Prevalence (Stock: I)"), size = 1.2) +
+  geom_line(aes(x = time, y = inc_norm, color = "Incidence (Flow: βSI)"), 
+            size = 1.2, linetype = "dashed") +
+  scale_color_manual(values = c("Prevalence (Stock: I)" = "black", 
+                                "Incidence (Flow: βSI)" = "firebrick")) +
+  labs(title = "The Lead-Time Effect", 
+       subtitle = "Flow peaks before Stock",
+       x = "Time", y = "Relative Scale (0-1)", color = "Metric") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+p3
+
+```
+
+:::
+
+
+
+## 5.4 Extending the complexity: the SEIR model
+
+While the SIR model is a powerful abstraction, many pathogens exhibit a **latency period**—a delay between the moment of infection and the onset of infectiousness. To capture this, we introduce the **Exposed ($E$)** compartment. 
+
+Additionally, for long-term dynamics, we must incorporate **vital rates** (births and deaths) to determine if a disease will become **endemic** (persist indefinitely) or disappear.
+
+### The SEIR Equations with Vital Rates
+
+We assume a constant population size where all births ($\nu$) enter the Susceptible class, and all compartments share a per capita natural mortality rate ($\mu$).
+
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= \nu N - \beta SI - \mu S \\
+\frac{dE}{dt} &= \beta SI - (\sigma + \mu) E \\
+\frac{dI}{dt} &= \sigma E - (\gamma + \mu + \alpha) I \\
+\frac{dR}{dt} &= \gamma I - \mu R
+\end{aligned}
+$$
+
+**New Parameters:**
+- $\sigma$: The rate at which exposed individuals become infectious ($1/\sigma$ is the average incubation period).
+- $\nu$: Per capita birth rate.
+- $\mu$: Per capita natural mortality rate.
+- $\alpha$: Disease-induced mortality rate (virulence).
+
+### Implementation in R
+
+Notice how adding a single compartment ($E$) increases the **state-dependence** of the system, often shifting the timing and magnitude of the epidemic peak.
+
+```{r}
+#| label: seir-model
+
+# Define the SEIR function
+seir_model <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)), {
+    N <- S + E + I + R
+    # Differential Equations
+    dS <- nu * N - beta * S * I - mu * S
+    dE <- beta * S * I - (sigma + mu) * E
+    dI <- sigma * E - (gamma + mu + alpha) * I
+    dR <- gamma * I - mu * R
+    return(list(c(dS, dE, dI, dR)))
+  })
+}
+
+# Parameters
+params_seir <- c(
+  beta  = 0.002, # Transmission
+  sigma = 0.2,   # 5-day incubation
+  gamma = 0.1,   # 10-day infectious period
+  nu    = 0.01,  # Births
+  mu    = 0.01,  # Natural deaths
+  alpha = 0.05   # Disease mortality
+)
+
+inits_seir <- c(S = 990, E = 0, I = 10, R = 0)
+times      <- seq(0, 300, by = 1)
+
+# Solve and transform
+out_seir <- as.data.frame(ode(y = inits_seir, times = times, 
+                              func = seir_model, parms = params_seir))
+
+out_seir_long <- pivot_longer(out_seir, cols = c("S", "E", "I", "R"), 
+                             names_to = "State", values_to = "Count")
+
+# Plot
+ggplot(out_seir_long, aes(x = time, y = Count, color = State)) +
+  geom_line(size = 1.2) +
+  theme_minimal() +
+  labs(title = "SEIR Dynamics: The Impact of Latency and Vital Rates",
+       x = "Time (Days)", y = "Population Count")
+```
+
+
+::: {.callout-important}
+Reflection on endemic equilibria
+In the basic SIR model without vital rates, the disease eventually "burns out" as the susceptible pool is exhausted. However, by introducing **births** ($nu$), we provide a continuous flux of new susceptibles. This can transform the transient epidemic into a stable endemic equilibrium, where the pathogen persists indefinitely through damped oscillations—much like the modified Lotka–Volterra system.
+:::
+
+
+## 5.5 Summary: Epidemic States and Flow Dynamics
+
+In this session, we have transitioned from explicit predator–prey interactions to **compartmental state-transition models**. While the biological context has shifted, the underlying mathematical requirements for stability, feedback, and coupling remain consistent.
+
+### 1. The geometry of outbreaks
+We have seen that an epidemic is not merely a "cloud" of infection, but a structured **state-dependent process**. The trajectory of the $I$ compartment is dictated by the balance between the **Infection Flow** ($\beta SI$) and the **Recovery Flow** ($\gamma I$). 
+
+*   **Threshold dynamics ($R_0$)**: The existence of an epidemic peak depends entirely on the initial state of the system. If $R_0 > 1$, the positive feedback of transmission temporarily overpowers the negative feedback of recovery.
+*   **The depletion of Susceptibles**: Unlike the classical Lotka–Volterra model, the basic SIR model is self-limiting because the "prey" (Susceptibles) do not replenish. The system settles only when the resource base is sufficiently depleted to bring the effective reproductive number below 1.
+
+### 2. State vs. rate: a research standard
+Tthe distinction between **Prevalence** (Stock) and **Incidence** (Flow) is a vital diagnostic tool:
+*   **Leading Indicators**: Monitoring **Incidence** (the rate of change) allows for earlier detection of system shifts than monitoring the total burden.
+*   **Decoupling of Success**: Understanding that **incidence can hit zero while prevalence remains high** is critical for interpreting the success of an intervention. The "halt" of a process is visible in its flow long before it is visible in its state.
+
+### 3. Structural assumptions and the 'mean-field' limit
+Both the ecological and epidemiological models we have explored so far rely on the **Mass Action** assumption—the idea that every individual has an equal probability of interacting with every other individual. 
+
+
+
+## References
+
+::: {#refs}
+:::
+

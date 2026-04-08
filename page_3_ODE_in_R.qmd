@@ -1,0 +1,293 @@
+---
+title: "3. Implementing ODE Models in R"
+format: html
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+<br>
+
+
+![In the early seventeenth century, Johannes Kepler revealed that planets travel in ellipses, yet his laws remained descriptions without a cause. He knew how they moved, but not why. The breakthrough came when Isaac Newton realized that planetary motion is not a predetermined path, but a continuous response to a physical rule: gravity. By constantly accelerating a planet toward the Sun, gravity dictates how its velocity changes over time. That velocity, in turn, dictates how its position evolves. This insight transformed our view of the universe: to predict the future, a single snapshot is insufficient. We must instead define the system’s state — both its current position and its velocity — and the differential equations that govern how that state changes.
+Ordinary Differential Equations (ODEs) provide a formal language for this logic. They do not describe the whole trajectory at once; instead, they define the instantaneous rates of change. From these local, moment-to-moment rules, the entire global trajectory emerges. In modern research, we use numerical solvers to apply these rules iteratively. By advancing the system in discrete and small increments of time, computers reconstruct the motion step-by-step—turning abstract mathematical laws into the simulated realities of our models. <em>Think like Newton: fixed laws govern a universe that unfolds step by step.</em>](images/planets_ODE.png){width="600px"}
+
+
+<br>
+<br>
+
+
+Having formalised dynamic systems mathematically, we now translate them into executable simulations using R.
+
+In this section we will:
+
+- Implement ordinary differential equation (ODE) models
+- Use numerical solvers from the `deSolve` package
+- Visualise dynamic trajectories
+- Explore parameter sensitivity
+- Interpret outputs mechanistically
+
+The objective is not simply to run code, but to understand how mathematical structure becomes computational behaviour.
+
+---
+
+## 3.2 Why numerical simulation?
+
+Most differential equations arising in ecology, epidemiology and social systems cannot be solved analytically.
+
+Instead, we approximate solutions numerically.
+
+Given a system:
+
+$$
+\frac{dX}{dt} = f(X)
+$$
+
+a numerical solver estimates values of $X(t)$ over small time increments.
+
+In R, the standard package for solving ODE systems is `deSolve`.
+
+---
+
+## 3.3 Installing and loading required packages
+
+Before using a package, it’s good practice to check whether it is installed. In R, you can do this with:
+
+```{r}
+# Check if 'deSolve' is installed, and install it if necessary
+if (!require("deSolve")) {
+  install.packages("deSolve")
+  library(deSolve)
+} else {
+  library(deSolve)
+}
+```
+
+Load the package:
+
+```{r}
+library(deSolve)
+```
+
+
+## 3.4 Structure of an ODE model in R/ 'deSolve'
+
+The solver expects a function of the form:
+
+$$
+function(t, state, parameters)
+$$
+This function must:
+
+-   Compute the derivatives of the state variables\
+-   Return them as a list (even if there is only one derivative)
+
+
+The structure is:
+
+```{r}
+model_function <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)), {
+    
+    # Define derivatives
+    dX <- ...  # e.g., r * X
+    
+    return(list(c(dX)))
+  })
+}
+```
+
+Key components:
+
+$t$: Current time (even if your derivatives do not explicitly depend on time, deSolve requires this argument so it can track the simulation progress. It is essential for time-dependent parameters or forcing functions)
+
+$state$: Named vector of current values of the state variables (e.g., populations, compartments; each element corresponds to a variable in your model)
+
+$parameters$: Named vector of fixed parameters (e.g., growth rates, transmission rates, carrying capacities; these control the model behaviour but do not change unless explicitly defined as dynamic).
+
+
+## Example 3.1: Exponential growth
+
+
+Assumes the growth of a population $N$ is proportional to population size given the growth rate $r$:
+
+$$
+\frac{dN}{dt} = rN
+$$
+
+We can implement this model in R and write this as a model function:
+
+```{r}
+exp_model <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)),{
+    dN <- r * N
+    return(list(c(dN))) # the output must be returned    
+  }) # end of 'with'
+}  # end
+```
+
+Next, we define the parameters and initial conditions:
+
+```{r}
+parameters <- c(r = 0.2)
+state <- c(N = 10)
+times <- seq(0, 50, by = 0.1)
+```
+
+Solve the system:
+
+```{r}
+output_exp <- ode(
+  y = state,
+  times = times,
+  func = exp_model,
+  parms = parameters
+)
+```
+
+Visualise results:
+
+```{r}
+plot(output_exp,
+     main = "Exponential growth",
+     xlab = "Time", ylab = "Population Size",
+     col = "darkred")
+
+```
+
+Interpretation and discussion points:
+
+-   Continuous acceleration of growth
+-   Sensitivity to parameter $r$
+-   Dependence on initial condition
+-   This model contains no regulating feedback.
+
+
+## Example 3.2: Logistic growth
+
+Assumes the growth of a population $N$ depends on the density via the assumed carrying capacity $K$:
+
+$$
+\frac{dN}{dt} = rN * (1 - N/K)
+$$
+
+We can implement and run this model in R (using the same worflow of model structure -> parameter specification -> solve as above) as:
+
+```{r}
+logistic_model <- function(t, state, parameters) {
+  with(as.list(c(state, parameters)), {
+    dN <- r * N * (1 - N / K)
+    return(list(c(dN)))
+  })
+}
+
+parameters <- c(r = 0.3, K = 100)
+state <- c(N = 10)
+times <- seq(0, 100, by = 0.1)
+
+output_logistic <- ode(
+  y = state,
+  times = times,
+  func = logistic_model,
+  parms = parameters
+)
+
+plot(output_logistic,
+     main = "Logistic Growth",
+     xlab = "Time", ylab = "Population Size",
+     col = "darkblue")  
+  
+```
+
+Interpretation and discussion points:
+
+-   Early ('transient') behaviour approximates exponential growth
+-   Growth slows as $N$ approaches $K$.
+-   $K$ represents a stable equilibrium.
+-   Nonlinearity arises from the $N^2$ term..
+
+
+## 3.5 Parameter sensitivity
+
+Parameter exploration reveals structural properties of the model.
+
+```{r}
+r_values <- c(0.1, 0.3, 0.6)
+
+plot(NULL,
+     xlim = c(0, 100),
+     ylim = c(0, 120),
+     xlab = "Time",
+     ylab = "Population",
+     main = "Sensitivity to Growth Rate")
+
+for (r_val in r_values) {
+  parameters <- c(r = r_val, K = 100)
+  out <- ode(
+    y = c(N = 10),
+    times = times,
+    func = logistic_model,
+    parms = parameters
+  )
+  lines(out[, "time"], out[, "N"], col = "darkgreen")
+}
+
+```
+
+
+::: {.callout-note collapse="true" icon="bulb"}
+### Explore: model behaviour and extensions
+
+Modify the logistic model by:
+-   Setting $r = 0.8$
+-   Reducing $K = 50$
+-   Starting with $N = 120$
+For each scenario:
+-   Describe trajectory behaviour.
+-   Identify equilibrium.
+-   Assess stability.
+
+#### Extending the model: harvesting
+
+Consider:
+
+$$
+\frac{dN}{dt} = rN * (1 - N/K) - H
+$$
+-   Add a harvesting parameter $H$.
+-   Simulate increasing values of $H$.
+-   Identify the threshold at which extinction occurs.
+Reflect on:
+-   How harvesting modifies feedback structure
+-   Whether stable equilibria persist
+-   Policy implications of overexploitation
+
+:::
+
+
+
+## 3.6 Good practice in computational modelling
+
+-   Use clear, descriptive parameter names.
+-   Comment on assumptions explicitly.
+-   Keep model functions modular.
+-   Store outputs systematically.
+-   Maintain reproducibility.
+
+Reproducible simulation code is an essential component of research integrity.
+
+
+------------------------------------------------------------------------
+
+## 3.7 Summary
+
+In this section we:
+-   Implemented ODE models using 'deSolve'
+-   Simulated exponential and logistic growth
+-   Explored parameter sensitivity
+-   Interpreted trajectories mechanistically
+-   Examined numerical considerations
+
+We now extend these foundations to interacting ecological systems, beginning with predator–prey dynamics.
+

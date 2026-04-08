@@ -1,0 +1,152 @@
+---
+title: "7. Agent-Based Modelling in R"
+format: html
+bibliography: references/references.bib
+csl: references/chicago-author-date.csl
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| cache: false
+
+source("R_scripts/R_setup.R")
+```
+
+<br>
+
+
+![Conceptual illustration of an individual-based (agent-based) model. The fundamental units are individuals, each defined by attributes such as age, sex, health status, and spatial location (1). Individuals experience biological processes—such as reproduction, mortality, movement, and disease transmission (2)—which are represented by parameterised functions within the model (3). As these processes unfold, individuals may reproduce, die, or change state, altering both population size and the distribution of traits (4). When simulated across many time steps, these individual-level events generate emergent population patterns and system dynamics (5). The illustration draws on modelling studies of the Tasmanian devil and the spread of Tasmanian devil facial tumour disease. Early models raised concerns that the disease could drive devils to extinction [@mccallum2009Ecology]. Over the following decade, long-term field data and statistical analyses allowed researchers to better estimate key parameters and understand the population–disease dynamics [@wells2017EcologyLetters]. Using this improved empirical foundation, individual-based simulations demonstrated that severe population declines do not necessarily result in extinction and that host–disease coexistence is a likely long-term outcome [@wells2019Ecology]. This work exemplifies how individual-based modelling can reshape expectations and inform conservation strategy.](images/IBM_illustration.jpg){width="600px"}
+
+
+<br>
+<br>
+
+
+In the previous sessions, we treated the population as a continuous "mass" using ODEs. However, real-world systems consist of discrete entities—individuals with unique histories, spatial locations, and behaviors. Agent-Based Models (ABMs), or Individual-Based Models (IBMs), shift our perspective from global averages to local rules.
+
+While R is often considered slower than C++ or Java for large-scale simulations, its flexibility makes it a convenient environment for ecologists and epidemiologists to prototype IBMs. Implementing an IBM generally requires:
+
+
+-   **A population of individuals**: Each defined by specific starting attributes (e.g., age, sex, infection status).
+-   **Algorithmic rules**: Functions representing biological processes (birth, death, movement) that individuals are exposed to at each time step.
+-   **Bookkeeping**: A system to track and store individual changes to observe "emerging patterns."
+
+
+## 7.1 Building a Stochastic SIR Model as an IBM
+
+Unlike the deterministic ODE approach, where a set of parameters always yields the same result, an IBM uses **stochasticity**. We use Bernoulli trials ("coin flips") to decide if an individual transitions between states.
+
+
+### Step 1 & 2: Defining the Population and Processes
+
+First, we initialise our agents as a data frame where each row is a unique individual.
+
+```{r}
+#| label: abm-setup
+library(tidyverse)
+
+# (1) Generate population
+N0 <- 50 
+ninfect <- 5
+n.attribute <- 5 
+attribute.names <- c("Ind.ID", "is.S", "is.I", "is.R", "Sex")
+
+Inds0 <- data.frame(matrix(NA, nrow = N0, ncol = n.attribute))
+colnames(Inds0) <- attribute.names
+
+# Initialize attributes
+Inds0$Ind.ID <- 1:N0
+Inds0$is.S <- c(rep(0, ninfect), rep(1, N0 - ninfect))
+Inds0$is.I <- c(rep(1, ninfect), rep(0, N0 - ninfect))
+Inds0$is.R <- 0
+Inds0$Sex  <- ifelse(rbinom(N0, 1, 0.5) == 1, "male", "female")
+
+# (2) Define biological processes as functions
+Infection.SIR <- function(inds, beta){
+    select.S <- which(inds$is.S == 1)
+    if(length(select.S) > 0){
+       for(i in select.S){
+             # Each susceptible has a 'beta' probability of infection
+             if(rbinom(1, 1, beta) == 1){
+                 inds$is.S[i] <- 0
+                 inds$is.I[i] <- 1
+             }
+       }     
+    }
+    return(inds)
+}
+
+Recovery.SIR <- function(inds, gamma){
+    select.I <- which(inds$is.I == 1)
+    if(length(select.I) > 0){
+       for(i in select.I){
+             if(rbinom(1, 1, gamma) == 1){
+                 inds$is.I[i] <- 0
+                 inds$is.R[i] <- 1
+             }
+       }     
+    }
+    return(inds)
+}
+```
+
+
+### Step 3 & 4: Running the Simulation
+
+We loop through time, allowing each individual to undergo the processes defined above.
+
+```{r}
+#| label: abm-run
+# Parameters
+beta <- 0.1; gamma <- 0.05; nt <- 100
+Out <- data.frame(TimeStep = 1:nt, nS = NA, nI = NA, nR = NA)
+inds <- Inds0 
+
+for(t in 1:nt){
+    inds <- Infection.SIR(inds, beta)
+    inds <- Recovery.SIR(inds, gamma)
+    
+    # Bookkeeping: Summarizing emerging patterns
+    Out$nS[t] <- sum(inds$is.S)
+    Out$nI[t] <- sum(inds$is.I)
+    Out$nR[t] <- sum(inds$is.R)
+}
+
+# Visualisation
+out_long_IBM <- pivot_longer(Out, cols = c("nS", "nI", "nR"), 
+                             names_to = "state", values_to = "count")
+
+ggplot(out_long_IBM, aes(x = TimeStep, y = count, color = state)) + 
+  geom_line(size = 1.5) +
+  theme_minimal() +
+  labs(title = "IBM Epidemic Trajectory", x = "Time", y = "Count")
+
+```
+
+
+
+## 7.2 Why use IBMs for your research?
+
+While more computationally expensive than ODEs, IBMs offer critical advantages for PhD and Postdoc level research:
+
+-   **Individual heterogeneity**: You can assign different infection probabilities based on an individual's Sex, Age, or Social Rank—something very difficult to capture in simple ODEs.
+-   **Stochastic extinction**: In small populations (like $N = 50$), an epidemic might die out purely by chance even if $R_0 >1$). IBMs capture this "probabilistic reality," whereas ODEs assume the disease always spreads if the math allows it.
+-   **Emergent patterns**: You don't program the "curve"; you program the "individual." The resulting population curve is an emergent property of thousands of individual decisions.
+
+
+::: {.callout-important}
+The challenge of stochasticity
+Because IBMs rely on random draws, one simulation is never enough. To publish IBM results, you must run the model hundreds of times (Monte Carlo simulations) and report the mean and confidence intervals of the emerging patterns.
+:::
+
+
+## References
+
+::: {#refs}
+:::
+

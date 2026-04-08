@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6. Coupled systems: eco-epidemiological dynamics – Modelling-Workshop</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/model_favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dc55a5b9e770e841cd82e46aadbfb9b0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo light-content">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modelling-Workshop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-foundations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Foundations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-foundations">    
+        <li>
+    <a class="dropdown-item" href="./page_1_Introduction.html">
+ <span class="dropdown-text">Introduction &amp; Systems Thinking</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_2_Foundations.html">
+ <span class="dropdown-text">Foundations of Dynamic Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_3_ODE_in_R.html">
+ <span class="dropdown-text">Implementing ODE Models in R</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-modelling-paradigms--applications" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Modelling Paradigms &amp; Applications</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-modelling-paradigms--applications">    
+        <li>
+    <a class="dropdown-item" href="./page_4_EcologicalModels.html">
+ <span class="dropdown-text">Ecological Dynamics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_5_SIR_Model.html">
+ <span class="dropdown-text">Epidemiological Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_6_CoupledSystems.html">
+ <span class="dropdown-text">Coupled Systems</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_7_ABM.html">
+ <span class="dropdown-text">Agent-Based Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_8_ModelComparison.html">
+ <span class="dropdown-text">Comparing ODE and ABM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_9_CrossDisciplinary.html">
+ <span class="dropdown-text">One Health Case Study</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-evaluation--research-standards" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Evaluation &amp; Research Standards</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-evaluation--research-standards">    
+        <li>
+    <a class="dropdown-item" href="./page_10_ModelStandards.html">
+ <span class="dropdown-text">Model Evaluation &amp; Sensitivity</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#integrating-trophic-and-pathogen-feedbacks" id="toc-integrating-trophic-and-pathogen-feedbacks" class="nav-link active" data-scroll-target="#integrating-trophic-and-pathogen-feedbacks">6.1 Integrating trophic and pathogen feedbacks</a>
+  <ul class="collapse">
+  <li><a href="#conceptual-model-the-lv-sir-framework" id="toc-conceptual-model-the-lv-sir-framework" class="nav-link" data-scroll-target="#conceptual-model-the-lv-sir-framework">Conceptual model: The LV-SIR framework</a></li>
+  </ul></li>
+  <li><a href="#implementation-variable-attack-rates" id="toc-implementation-variable-attack-rates" class="nav-link" data-scroll-target="#implementation-variable-attack-rates">6.2 Implementation: variable attack rates</a></li>
+  <li><a href="#emergent-patterns-in-coupled-systems" id="toc-emergent-patterns-in-coupled-systems" class="nav-link" data-scroll-target="#emergent-patterns-in-coupled-systems">6.3 Emergent Patterns in Coupled Systems</a></li>
+  <li><a href="#summary-beyond-biological-predators" id="toc-summary-beyond-biological-predators" class="nav-link" data-scroll-target="#summary-beyond-biological-predators">6.4 Summary: beyond biological predators</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content column-page-right" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">6. Coupled systems: eco-epidemiological dynamics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-right">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="integrating-trophic-and-pathogen-feedbacks" class="level2">
+<h2 class="anchored" data-anchor-id="integrating-trophic-and-pathogen-feedbacks">6.1 Integrating trophic and pathogen feedbacks</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/coupledsystem_illustration.png" class="img-fluid figure-img" width="600"></p>
+<figcaption>A red fox stalking voles in a field might appear to tell a simple ecological story: a successful hunt and a predator satisfied. Yet beneath this visible interaction, hidden processes may be shaping the fate of both species. If disease spreads through the vole population, infected individuals may become weaker, easier to capture, or decline in number—subtly altering the balance between predator and prey. From field observations alone, or even from population counts over time, these underlying mechanisms are difficult to disentangle. The apparent rhythm of fox and vole abundance may therefore conceal deeper biological feedbacks. By combining predator–prey dynamics with epidemiological processes in a coupled LV–SIR framework, models allow us to explore how disease within prey populations can influence predation patterns and the long-term stability of the ecosystem.</figcaption>
+</figure>
+</div>
+<p><br> <br></p>
+<p>In the previous sessions, we treated predator–prey interactions and infectious disease spread as separate systems. However, in natural populations, these processes can be deeply intertwined. <strong>Eco-epidemiology</strong> examines how epidemiological and ecological dynamics are coupled. This can occur within a single host population, as demonstrated by <span class="citation" data-cites="wells2019Ecology">(<a href="#ref-wells2019Ecology" role="doc-biblioref">Wells et al. 2019</a>)</span>, which models long-term DFTD dynamics in Tasmanian devils in the context of host ecological processes, or across interacting species, such as predator–prey systems, where the *state-dependence** of the prey population (its disease status) influences predator stability and feedbacks.</p>
+<p>By combining the Lotka–Volterra framework <span class="citation" data-cites="lotka1925Book volterra1926Nature">(<a href="#ref-lotka1925Book" role="doc-biblioref">Lotka 1925</a>; <a href="#ref-volterra1926Nature" role="doc-biblioref">Volterra 1926</a>)</span> with the SIR model, we can conceptualise a system in which demographic rates (births and deaths) and epidemiological transitions (infection and recovery) occur simultaneously across multiple population pools. Seminal studies have applied this approach to explore how disease alters predator–prey interactions <span class="citation" data-cites="packer2003EcolLett anderson1978JAnimEcol">(<a href="#ref-packer2003EcolLett" role="doc-biblioref">Packer et al. 2003</a>; <a href="#ref-anderson1978JAnimEcol" role="doc-biblioref">Anderson and May 1978</a>)</span>.</p>
+<section id="conceptual-model-the-lv-sir-framework" class="level3">
+<h3 class="anchored" data-anchor-id="conceptual-model-the-lv-sir-framework">Conceptual model: The LV-SIR framework</h3>
+<p>We track four state variables: - <span class="math inline">\(S, I, R\)</span>: <strong>‘Susceptible’</strong>, <strong>‘Infectious’</strong>, and <strong>‘Recovered’</strong> individuals within the <strong>prey</strong> population. - <span class="math inline">\(P\)</span>: The total <strong>predator</strong> population.</p>
+<p>The complexity of this coupled system arises from the <strong>attack rate (<span class="math inline">\(a\)</span>)</strong>. Predators may not treat all prey equally; for example, infectious individuals might be easier to capture due to reduced fitness, or avoided to prevent pathogen spillover.</p>
+</section>
+</section>
+<section id="implementation-variable-attack-rates" class="level2">
+<h2 class="anchored" data-anchor-id="implementation-variable-attack-rates">6.2 Implementation: variable attack rates</h2>
+<p>We can represent this selective predation by partitioning the attack rate into three state-specific parameters: <span class="math inline">\(a_s\)</span>, <span class="math inline">\(a_i\)</span>, and <span class="math inline">\(a_r\)</span> (attack rates on susceptible, infectious, and recovered prey, respectively).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Define the Coupled LV-SIR function</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>lv_sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parameters) {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parameters)), {</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Total Prey Population</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    N_prey <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Prey Dynamics (Epidemiology + Predation)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># New births (nu) are added to the Susceptible class</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> nu <span class="sc">*</span> N_prey <span class="sc">-</span> beta <span class="sc">*</span> I <span class="sc">*</span> S <span class="sc">-</span> mu <span class="sc">*</span> S <span class="sc">-</span> a_s <span class="sc">*</span> S <span class="sc">*</span> P</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> beta <span class="sc">*</span> I <span class="sc">*</span> S <span class="sc">-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> I <span class="sc">-</span> a_i <span class="sc">*</span> I <span class="sc">*</span> P</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> R <span class="sc">-</span> a_r <span class="sc">*</span> R <span class="sc">*</span> P </span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Predator Dynamics (Numerical Response)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Predator growth depends on the sum of consumption across all prey states</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    dP <span class="ot">&lt;-</span> e <span class="sc">*</span> (a_s <span class="sc">*</span> S <span class="sc">+</span> a_i <span class="sc">*</span> I <span class="sc">+</span> a_r <span class="sc">*</span> R) <span class="sc">*</span> P <span class="sc">-</span> d <span class="sc">*</span> P</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR, dP)))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Parameterisation (Scenario 1: Neutral Selective Predation)</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>params_base <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">beta  =</span> <span class="fl">0.0005</span>, <span class="co"># Transmission</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">gamma =</span> <span class="fl">0.01</span>,   <span class="co"># Recovery</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">nu    =</span> <span class="fl">0.001</span>,  <span class="co"># Prey Birth rate</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">mu    =</span> <span class="fl">0.0007</span>, <span class="co"># Prey Natural death</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_s   =</span> <span class="fl">0.0001</span>, <span class="co"># Attack rate on Susceptibles</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_i   =</span> <span class="fl">0.0001</span>, <span class="co"># Attack rate on Infectious</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_r   =</span> <span class="fl">0.0001</span>, <span class="co"># Attack rate on Recovered</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="at">d     =</span> <span class="fl">0.005</span>,  <span class="co"># Predator Mortality</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">e     =</span> <span class="fl">0.2</span>     <span class="co"># Conversion Efficiency</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>inits_lv_sir <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">499</span>, <span class="at">I =</span> <span class="dv">5</span>, <span class="at">R =</span> <span class="dv">0</span>, <span class="at">P =</span> <span class="dv">100</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>times        <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">400</span>, <span class="at">by =</span> <span class="dv">1</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Simulation</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>out_lv_sir <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">ode</span>(<span class="at">y =</span> inits_lv_sir, <span class="at">times =</span> times, </span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>                                <span class="at">func =</span> lv_sir_model, <span class="at">parms =</span> params_base))</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Visualisation</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>out_long <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(out_lv_sir, <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">"S"</span>, <span class="st">"I"</span>, <span class="st">"R"</span>, <span class="st">"P"</span>), </span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>                         <span class="at">names_to =</span> <span class="st">"State"</span>, <span class="at">values_to =</span> <span class="st">"Count"</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(out_long, <span class="fu">aes</span>(<span class="at">x =</span> time, <span class="at">y =</span> Count, <span class="at">color =</span> State)) <span class="sc">+</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"S"</span> <span class="ot">=</span> <span class="st">"orange"</span>, <span class="st">"I"</span> <span class="ot">=</span> <span class="st">"purple"</span>, </span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"R"</span> <span class="ot">=</span> <span class="st">"darkgreen"</span>, <span class="st">"P"</span> <span class="ot">=</span> <span class="st">"blue"</span>)) <span class="sc">+</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Scenario 1: Uniform Predation"</span>,</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Coupled LV-SIR Dynamics with Constant Attack Rates"</span>,</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Time Steps"</span>, <span class="at">y =</span> <span class="st">"Number of Individuals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="page_6_CoupledSystems_files/figure-html/lv-sir-model-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="emergent-patterns-in-coupled-systems" class="level2">
+<h2 class="anchored" data-anchor-id="emergent-patterns-in-coupled-systems">6.3 Emergent Patterns in Coupled Systems</h2>
+<p>When we couple these models, the <strong>stability</strong> of the system is no longer determined by a single threshold like <span class="math inline">\(R_0\)</span> or <span class="math inline">\(K\)</span>. Instead, we observe <strong>compounded feedbacks</strong> that can lead to non-intuitive outcomes:</p>
+<ul>
+<li><strong>The ‘healthy herd’ hypothesis</strong>: If predators selectively prey on infectious individuals (<span class="math inline">\(a_i &gt; a_s\)</span>), they may act as a biological filter. By removing the most infectious hosts, predators can effectively reduce the overall prevalence of the disease, potentially preventing a large-scale epidemic.</li>
+<li><strong>Predator buffering and crashes</strong>: Conversely, a massive disease outbreak in the prey population can lead to a predator crash. If the “recovered” prey pool (<span class="math inline">\(R\)</span>) is too small to sustain the predator population after the epidemic passes, the system may experience a secondary collapse of the higher trophic level.</li>
+<li><strong>Damping vs.&nbsp;amplification</strong>: Depending on the parameters, the pathogen can either “dampen” the predator–prey oscillations (by reducing prey peaks) or “amplify” them (by creating additional lags in the system’s response).</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Research Standard: Parameterisation as Hypothesis Testing
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By varying the ratios of <span class="math inline">\(a_s, a_i,\)</span> and <span class="math inline">\(a_r\)</span>, you can use this model to test ecological hypotheses. For instance, does increased virulence (<span class="math inline">\(a_i\)</span>) stabilise the population oscillations, or does it drive the system toward a <strong>stochastic extinction vortex</strong>?</p>
+</div>
+</div>
+</section>
+<section id="summary-beyond-biological-predators" class="level2">
+<h2 class="anchored" data-anchor-id="summary-beyond-biological-predators">6.4 Summary: beyond biological predators</h2>
+<p>While we use “predators” in this example, this mathematical backbone is applicable to many <strong>coupled fluxes</strong> in global change and sustainability research. The “predator” class (<span class="math inline">\(P\)</span>) can represent any dynamic resource sink:</p>
+<ul>
+<li><strong>Harvesting models</strong>: Where <span class="math inline">\(P\)</span> represents a human fishing or hunting fleet that responds numerically to prey abundance.</li>
+<li><strong>Economic demand</strong>: Where <span class="math inline">\(P\)</span> represents a resource demand or an industrial capacity that scales with the host population density.</li>
+<li><strong>Pollution sinks</strong>: Where the “pathogen” is a toxin and the “predator” is a remediation process that is hindered by the level of environmental degradation.</li>
+</ul>
+<p><strong>Discussion task:</strong> How would the phase-plane topology change if we introduced <strong>prey self-limitation (<span class="math inline">\(K\)</span>)</strong> into this coupled model? Would the addition of a predator make the “stable spiral” (see section 4) more robust or more erratic?</p>
+<p><strong>Next Session:</strong> We move from these population-level <strong>Ordinary Differential Equations (ODEs)</strong> to <strong>Agent-Based Modelling (ABM)</strong>. We will explore what happens when we relax the assumption of “homogeneous mixing” and allow discrete individuals to move and interact in space.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-anderson1978JAnimEcol" class="csl-entry" role="listitem">
+Anderson, R. M., and R. M. May. 1978. <span>“Regulation and Stability of Host-Parasite Population Interactions: 1. Regulatory Processes.”</span> <em>Journal of Animal Ecology</em> 47 (1): 219–247. <a href="https://doi.org/10.2307/3933">https://doi.org/10.2307/3933</a>.
+</div>
+<div id="ref-lotka1925Book" class="csl-entry" role="listitem">
+Lotka, Alfred J. 1925. <em>Elements of Physical Biology</em>. Baltimore, MD: Williams; Wilkins.
+</div>
+<div id="ref-packer2003EcolLett" class="csl-entry" role="listitem">
+Packer, Craig, Robert D. Holt, Peter J.. Hudson, Kevin D. Lafferty, and Andrew P. Dobson. 2003. <span>“Keeping the Herds Healthy and Alert: Implications of Predator Control for Infectious Disease.”</span> <em>Ecology Letters</em> 6 (9): 797–802. <a href="https://doi.org/10.1046/j.1461-0248.2003.00500.x">https://doi.org/10.1046/j.1461-0248.2003.00500.x</a>.
+</div>
+<div id="ref-volterra1926Nature" class="csl-entry" role="listitem">
+Volterra, Vito. 1926. <span>“Fluctuations in the Abundance of a Species Considered Mathematically.”</span> <em>Nature</em> 118 (2972): 558–560. <a href="https://doi.org/10.1038/118558a0">https://doi.org/10.1038/118558a0</a>.
+</div>
+<div id="ref-wells2019Ecology" class="csl-entry" role="listitem">
+Wells, Konstans, Rodrigo K. Hamede, Menna E. Jones, Paul A. Hohenlohe, Andrew Storfer, and Hamish I. McCallum. 2019. <span>“Individual and Temporal Variation in Pathogen Load Predicts Long-Term Impacts of an Emerging Infectious Disease.”</span> <em>Ecology</em> 100 (3): e02613. <a href="https://doi.org/10.1002/ecy.2613">https://doi.org/10.1002/ecy.2613</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/konswells1\.github\.io\/Modelling-Workshop");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><a href="https://konswells1.github.io">Konstans Wells</a>, Swansea University, 2025</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>License: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,306 @@
+---
+title: "1. Introduction & Systems Thinking"
+format: html
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+ 
+
+### Workshop overview
+
+![While observing a swinging chandelier in Pisa, Galileo Galilei noticed that a pendulum keeps nearly the same rhythm with every swing. This simple observation later inspired the design of pendulum clocks. But the accuracy of these clocks does not come from the pendulum alone. Inside the clock, a system of gears and mechanisms regulates the motion: the pendulum releases the gears step by step, while the gears keep the pendulum moving. This reveals an important idea. The behaviour of a system does not come from a single part, but from how its parts interact through time. Understanding a system therefore means looking beyond what we see on the surface and asking how the underlying mechanisms work together to produce the patterns we observe. <em>Curious minds look beyond the swing — spot the gears behind the motion!</em>](images/pendulum_illustr.png){width="600px"}
+
+<br>
+<br>
+
+
+Dynamic systems underpin challenges across ecology, medicine, engineering, economics, and the social sciences. From biodiversity loss to infectious disease emergence, from infrastructure capacity to behavioural contagion, many of the most pressing questions we face are not static — they unfold over time.
+
+This workshop introduces two core modelling paradigms:
+
+System dynamics models (continuous, population-level, differential equation based)
+
+Agent-based models (discrete, individual-level, rule-based)
+
+We will focus on how to:
+
+- Translate conceptual understanding into formal mathematical structure
+
+- Implement computational simulations in R
+
+- Interpret model behaviour critically
+
+- Evaluate assumptions and limitations
+
+The emphasis is not merely on coding, but on **thinking mechanistically and rigorously**.
+
+
+
+::: {.callout-note collapse="true" icon="bulb"}
+### Learning objectives
+
+By the end of this workshop, participants should be able to:
+
+- Define state variables, parameters, and feedback structures in dynamic systems
+
+- Formulate simple models using ordinary differential equations
+
+- Implement and analyse simulations in R
+
+- Distinguish between aggregated (ODE) and individual-based (ABM) approaches
+
+- Critically assess model assumptions, sensitivity, and interpretability
+
+This is a modelling workshop, not a statistical one. We are concerned with mechanisms, not curve fitting.
+
+:::
+
+
+## 1.1 What is a dynamic system?
+
+A dynamic system is one in which:
+
+- The state of the system changes over time  
+- The future depends on the present state  
+- Feedback processes shape trajectories  
+
+Formally, a system can be described as:
+
+$$
+\frac{d\mathbf{X}}{dt} = f(\mathbf{X}, \boldsymbol{\theta})
+$$
+
+where:
+
+- $\mathbf{X}$ = vector of state variables  
+- $\boldsymbol{\theta}$ = parameters  
+- $f$ = governing process(es)  
+
+### Key elements
+
+- **State variables**: A set of variables that fully describe the status of a system at a given time $t$. Their values change over time according to the system's rules (e.g., the number of infected individuals in a population or the health status of a single agent)
+- **Parameters**: Quantities that define the underlying structure or "rules" of a system, such as rate of change or attractor values. Unlike state variables, they are typically held constant during a simulation and determine the relationships between variables (e.g. transmission rate, growth rate)  
+- **Functional relationships**: The mathematical functions that define how state variable evolve over time. These represent the mechanisms of the system, determining the 'flow' between states based on current values and parameters. Functional relationship may include feedback loops, i.e. reinforcing loops occur when a function causes a change in a state variable to amplify itself (e.g. $dX/dt = rX$), whereas balancing feedback loops occur when a function causes a state variable to oppose its own changes and seek equilibrium (e.g. $dX/dt = r(K - X)$)   
+
+Dynamic modelling is therefore an exercise in formalising causal ('mechanistic') structure.
+
+
+## 1.2 Systems thinking
+
+Systems thinking requires moving beyond linear cause–effect reasoning.
+
+Instead, we consider:
+
+Interdependence
+
+Nonlinearity
+
+Thresholds
+
+Emergent behaviour
+
+Time delays
+
+For example:
+
+- Predator–prey oscillations arise from reciprocal feedback
+
+- Epidemic thresholds arise from nonlinear transmission
+
+- Resource collapse can emerge from delayed regulatory response
+
+- In each case, behaviour is not obvious from inspection of components alone.
+
+
+## 1.3 Deterministic and stochastic perspectives
+
+Dynamic systems may be **deterministic** or **stochastic**.
+
+**Deterministic models** are systems where the future state is uniquely determined by the current state and the governing equations. The same initial conditions produce identical trajectories. Mathematically, they are often expressed as Ordinary Differential Equations (ODEs)
+
+Example:
+
+
+$$
+\frac{dN}{dt} = rN
+$$
+where:
+
+- $N$ = population size  
+- $r$ = intrinsic growth rate  
+
+Given the same initial value $N(0)$ and parameter $r$, the system will always follow the same trajectory.
+
+---
+
+**Stochastic models** are systems where state transitions are governed by probabilistic processes, accounting for randomness and uncertainty. Identical initial conditions may produce different trajectories due to probabilistic events. Outcomes are characterised by probability distributions (mean, variance) rather than a single points (at least if simulations are repeated with the same parameters). 
+
+Sources of stochasticity include:
+
+- Demographic stochasticity in small populations: Randomness in individual-level events (e.g., a specific birth or death) which is critical in small populations $N < 100$
+- Environmental stochasticity: External fluctuations (e.g., weather, policy changes) affecting parameters like $r$ or $K$
+- Interaction/ transmission stochasticity: Probabilistic "contacts" among agents in epidemiological models.
+
+
+---
+
+Both perspectives are legitimate. The choice between deterministic and stochastic frameworks can be a trade-off between computational efficiency and biological realism.
+
+## 1.4 Levels of representation
+
+A central decision in dynamic modelling concerns the level at which the system is represented.  
+Abstraction is unavoidable; the question is how much aggregation is appropriate.
+
+| Level of Representation | Example | Typical Approach |
+|-------------------------|----------|------------------|
+| Population-level        | Total infected individuals | Ordinary differential equations (ODEs) |
+| Structured population   | Age classes or spatial compartments | Compartmental models |
+| Individual-level        | Behavioural agents interacting locally | Agent-based models |
+
+Aggregation simplifies mathematical analysis and reduces computational cost.  
+However, it removes heterogeneity and local interaction structure.
+
+Individual-based models preserve heterogeneity but introduce stochasticity, computational demands, and interpretative complexity.
+
+There is no universally correct level of representation - there are only modelling choices and assumptions that are appropriate to a clearly defined research question.
+
+---
+
+## 1.5 Why model?
+
+Dynamic modelling serves several distinct scientific purposes:
+
+- **Clarifying assumptions** by making them explicit and testable  
+- **Exploring mechanisms** underlying observed patterns  
+- **Investigating counterfactual scenarios**  
+- **Identifying thresholds and tipping points**  
+- **Informing decision-making under uncertainty**
+
+Importantly, a model is not a forecasting device by default.  
+
+A model is a structured, formal representation of a hypothesised causal process.
+
+Predictions emerge from assumptions; they do not exist independently of them.
+
+---
+
+## 1.6 The Modelling workflow
+
+High-quality modelling follows a disciplined and transparent process:
+
+### Conceptualisation
+
+- Identify key state variables  
+- Define relevant processes  
+- Map feedback structures  
+
+Often represented using causal loop diagrams or process schematics.
+
+---
+
+### Formalisation
+
+Translate conceptual structure into mathematical form:
+
+$$
+\frac{d\mathbf{X}}{dt} = f(\mathbf{X}, \boldsymbol{\theta})
+$$
+
+Clarify:
+
+- Which variables are dynamic?
+- Which parameters are fixed?
+- What assumptions are embedded in $f$?
+
+---
+
+### Implementation
+
+Encode the model computationally:
+
+- Choose numerical solver  
+- Define initial conditions  
+- Specify parameter values  
+- Ensure reproducibility  
+
+---
+
+### Exploration
+
+- Simulate across parameter space  
+- Conduct sensitivity analysis  
+- Examine equilibrium behaviour  
+- Identify bifurcations or regime shifts  
+
+---
+
+### Evaluation and critique
+
+- Compare behaviour with empirical knowledge 
+- Assess robustness to parameter variation 
+- Identify structural assumptions 
+- Examine identifiability issues 
+
+Failure to interrogate assumptions undermines interpretability.
+
+---
+
+## 1.7 Common misconceptions in dynamic modelling
+
+**Key principle:** Rigour lies not in complexity, but in clarity and transparency.
+
+Several recurrent misunderstandings arise in applied modelling:
+
+- *“More complexity implies greater realism.”*
+  → Increased dimensionality can obscure causal mechanisms and reduce interpretability.
+
+- *“Good fit implies correct mechanism.”*
+  → Different model structures may generate similar outputs (equifinality).
+
+- *“Models predict the future.”* 
+  → Models generate conditional projections, contingent on assumptions.
+
+---
+
+## 1.8 Interdisciplinary relevance
+
+Although the examples in this workshop draw mostly from ecology and epidemiology, the principles are general.
+
+Dynamic modelling applies to:
+
+- Health system capacity modelling 
+- Infrastructure demand and congestion feedbacks
+- Engineering problems such as robotics, structural analysis, chemical process control
+- Economic growth and resource depletion 
+- Behavioural contagion and opinion dynamics 
+- Governance of shared resources 
+
+The mathematical structure is often transferable across domains.
+
+What differs is interpretation, scale, and parameterisation.
+
+---
+
+### Expectations for this workshop
+
+This is a conceptually demanding session, participants are expected to:
+
+- Engage critically with modelling assumptions  
+- Modify and experiment with code  
+- Interpret trajectories mechanistically  
+- Reflect on structural limitations  
+
+The aim is not to memorise equations, but to understand how dynamic structure generates behaviour.
+
+---
+
+
+Having established the conceptual foundations of dynamic systems, we now turn to the mathematical tools required to formalise such systems.
+
+In the next section, we examine continuous-time models and the structure of ordinary differential equations.
+
+
+<br>

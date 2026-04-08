@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10. Model evaluation, sensitivity &amp; standards – Modelling-Workshop</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/model_favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dc55a5b9e770e841cd82e46aadbfb9b0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo light-content">
+    <img src="./images/model_favicon.png" alt="Modelling-Workshop Logo" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modelling-Workshop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-foundations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Foundations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-foundations">    
+        <li>
+    <a class="dropdown-item" href="./page_1_Introduction.html">
+ <span class="dropdown-text">Introduction &amp; Systems Thinking</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_2_Foundations.html">
+ <span class="dropdown-text">Foundations of Dynamic Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_3_ODE_in_R.html">
+ <span class="dropdown-text">Implementing ODE Models in R</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-modelling-paradigms--applications" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Modelling Paradigms &amp; Applications</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-modelling-paradigms--applications">    
+        <li>
+    <a class="dropdown-item" href="./page_4_EcologicalModels.html">
+ <span class="dropdown-text">Ecological Dynamics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_5_SIR_Model.html">
+ <span class="dropdown-text">Epidemiological Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_6_CoupledSystems.html">
+ <span class="dropdown-text">Coupled Systems</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_7_ABM.html">
+ <span class="dropdown-text">Agent-Based Modelling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_8_ModelComparison.html">
+ <span class="dropdown-text">Comparing ODE and ABM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./page_9_CrossDisciplinary.html">
+ <span class="dropdown-text">One Health Case Study</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-evaluation--research-standards" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Evaluation &amp; Research Standards</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-evaluation--research-standards">    
+        <li>
+    <a class="dropdown-item" href="./page_10_ModelStandards.html">
+ <span class="dropdown-text">Model Evaluation &amp; Sensitivity</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#why-evaluate-models" id="toc-why-evaluate-models" class="nav-link active" data-scroll-target="#why-evaluate-models">10.1 Why evaluate models?</a></li>
+  <li><a href="#sensitivity-analysis" id="toc-sensitivity-analysis" class="nav-link" data-scroll-target="#sensitivity-analysis">10.2 Sensitivity Analysis</a></li>
+  <li><a href="#uncertainty-quantification" id="toc-uncertainty-quantification" class="nav-link" data-scroll-target="#uncertainty-quantification">10.3 Uncertainty quantification</a></li>
+  <li><a href="#model-validation" id="toc-model-validation" class="nav-link" data-scroll-target="#model-validation">10.4 Model Validation</a></li>
+  <li><a href="#reporting-standards" id="toc-reporting-standards" class="nav-link" data-scroll-target="#reporting-standards">10.5 Reporting standards</a></li>
+  <li><a href="#capstone-reflection-connecting-models-to-decisions" id="toc-capstone-reflection-connecting-models-to-decisions" class="nav-link" data-scroll-target="#capstone-reflection-connecting-models-to-decisions">10.6 Capstone reflection: connecting models to decisions</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content column-page-right" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">10. Model evaluation, sensitivity &amp; standards</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-right">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/golem_ai_modelling.png" class="img-fluid figure-img" width="600"></p>
+<figcaption>Centuries before modern computers, legends told of the Golem: a figure brought to life by carefully inscribed instructions, animated not by intention but by the precise rules that governed its behaviour. Today, humanoid robots and artificial intelligence systems reflect a modern version of this idea. Their actions emerge from algorithms, training data, and parameters—mathematical rules that determine how they perceive and respond to the world. Yet both myths and machines remind us of an enduring lesson: systems act according to the instructions we give them. If the underlying rules are flawed, incomplete, or based on poor information, the results can quickly become misleading. Scientific models operate in much the same way. Sensitivity analysis, uncertainty exploration, and validation are therefore essential forms of calibration, allowing us to test how our assumptions shape outcomes. By carefully examining the rules we encode into our models, we ensure that these analytical tools illuminate the dynamics of complex systems rather than simply reflecting the limitations of their design.</figcaption>
+</figure>
+</div>
+<p>In this final module, we focus on assessing the <strong>reliability, robustness, and transparency</strong> of models. Models are, by definition, simplifications of reality, and careful evaluation ensures that their predictions are credible and useful for decision-making. We will explore sensitivity analysis, uncertainty quantification, validation, and reporting best practices, with examples drawn from eco-epidemiological modelling.</p>
+<hr>
+<section id="why-evaluate-models" class="level2">
+<h2 class="anchored" data-anchor-id="why-evaluate-models">10.1 Why evaluate models?</h2>
+<ul>
+<li>Models are abstractions; all assumptions should be made explicit.<br>
+</li>
+<li>Evaluation helps identify:
+<ul>
+<li><strong>Critical parameters</strong> that drive outcomes.</li>
+<li><strong>Structural or data weaknesses</strong> that may compromise predictions.</li>
+<li><strong>Risks of overconfidence</strong> in forecasts.</li>
+</ul></li>
+<li>Remember: <em>“Garbage in, garbage out”</em>: even sophisticated models cannot compensate for poor-quality data or flawed assumptions.</li>
+</ul>
+<p><strong>Example:</strong> Consider the coupled Lotka–Volterra SIR predator–prey system (page 6). How sensitive are oscillation amplitudes, predator persistence, or disease prevalence to attack rates (<span class="math inline">\(a_s, a_i, a_r\)</span>) or epidemiological parameters (<span class="math inline">\(\beta, \gamma\)</span>)? By systematically varying these parameters, we can identify the interactions that most strongly influence system stability, guiding both ecological insight and experimental design.</p>
+<hr>
+</section>
+<section id="sensitivity-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="sensitivity-analysis">10.2 Sensitivity Analysis</h2>
+<p>Sensitivity analysis examines how variations in model parameters influence outcomes. In the Lotka–Volterra SIR system, we can explore <strong>single-parameter effects</strong> or <strong>multi-parameter interactions</strong> <span class="citation" data-cites="saltelli2008Global prowse2016Ecosphere">(<a href="#ref-saltelli2008Global" role="doc-biblioref">Saltelli et al. 2008</a>; <a href="#ref-prowse2016Ecosphere" role="doc-biblioref">Prowse et al. 2016</a>)</span>.</p>
+<ol type="1">
+<li><strong>One-at-a-time (OAT)</strong>
+<ul>
+<li>Vary a single parameter while holding others fixed.</li>
+<li>Provides a quick assessment of which parameters are most influential.</li>
+</ul></li>
+<li><strong>Global Sensitivity</strong>
+<ul>
+<li>Vary all parameters simultaneously (e.g., using Sobol indices or Latin Hypercube Sampling).<br>
+</li>
+<li>Captures interactions and nonlinear effects between parameters.</li>
+</ul></li>
+</ol>
+<p>In these models, it is straightforward to manually adjust parameters and visualise the resulting dynamics. For more rigorous studies, systematic exploration of parameter gradients or interacting effects is essential to fully understand model behaviour.</p>
+<p>For the coupled LV-SIR system, we might ask:</p>
+<blockquote class="blockquote">
+<p>How does the <strong>maximum size of the infectious prey pool</strong> change as the transmission rate <span class="math inline">\(\beta\)</span> increases, and how is this relationship affected if the attack rate on infectious prey <span class="math inline">\(a_i\)</span> also increases?</p>
+</blockquote>
+<p>To answer this, we define a <strong>parameter space</strong>, run simulations across all combinations, and extract a <strong>summary statistic</strong> (here: <span class="math inline">\(\max I\)</span>) from each simulation.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># LV-SIR function</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>LV_SIR <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parameters) {</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parameters)), {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    N_prey <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> nu<span class="sc">*</span>N_prey <span class="sc">-</span> beta<span class="sc">*</span>S<span class="sc">*</span>I <span class="sc">-</span> mu<span class="sc">*</span>S <span class="sc">-</span> a_s<span class="sc">*</span>S<span class="sc">*</span>P</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> beta<span class="sc">*</span>S<span class="sc">*</span>I <span class="sc">-</span> gamma<span class="sc">*</span>I <span class="sc">-</span> mu<span class="sc">*</span>I <span class="sc">-</span> a_i<span class="sc">*</span>I<span class="sc">*</span>P</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma<span class="sc">*</span>I <span class="sc">-</span> mu<span class="sc">*</span>R <span class="sc">-</span> a_r<span class="sc">*</span>R<span class="sc">*</span>P</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    dP <span class="ot">&lt;-</span> e<span class="sc">*</span>(a_s<span class="sc">*</span>S <span class="sc">+</span> a_i<span class="sc">*</span>I <span class="sc">+</span> a_r<span class="sc">*</span>R)<span class="sc">*</span>P <span class="sc">-</span> d<span class="sc">*</span>P</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR, dP))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Base parameters</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>gamma_1 <span class="ot">&lt;-</span> <span class="fl">0.01</span>; nu_1 <span class="ot">&lt;-</span> <span class="fl">0.001</span>; mu_1 <span class="ot">&lt;-</span> <span class="fl">0.0007</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>a_s_1 <span class="ot">&lt;-</span> <span class="fl">0.0001</span>; a_r_1 <span class="ot">&lt;-</span> <span class="fl">0.0001</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>d_1 <span class="ot">&lt;-</span> <span class="fl">0.005</span>; e_1 <span class="ot">&lt;-</span> <span class="fl">0.2</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">400</span>,<span class="at">by=</span><span class="dv">1</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Parameter ranges to explore</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>beta_scenarios <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.0001</span>, <span class="fl">0.0009</span>, <span class="at">length.out=</span><span class="dv">20</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>a_i_scenarios <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.00005</span>, <span class="fl">0.0005</span>, <span class="at">length.out=</span><span class="dv">20</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Matrix to store results</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>Out_scenarios <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow=</span><span class="fu">length</span>(beta_scenarios), <span class="at">ncol=</span><span class="fu">length</span>(a_i_scenarios))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Nested loops to run simulations across parameter space</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(beta_scenarios)){</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">&lt;-</span> beta_scenarios[i]</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(a_i_scenarios)){</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    a_i <span class="ot">&lt;-</span> a_i_scenarios[j]</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    params_LV_SIR_sim <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta=</span>beta, <span class="at">gamma=</span>gamma_1, <span class="at">nu=</span>nu_1, <span class="at">mu=</span>mu_1,</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>                           <span class="at">a_s=</span>a_s_1, <span class="at">a_i=</span>a_i, <span class="at">a_r=</span>a_r_1, <span class="at">d=</span>d_1, <span class="at">e=</span>e_1)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    inits_LV_SIR_sim <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S=</span><span class="dv">499</span>, <span class="at">I=</span><span class="dv">5</span>, <span class="at">R=</span><span class="dv">0</span>, <span class="at">P=</span><span class="dv">100</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    out_sim <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">ode</span>(<span class="at">y=</span>inits_LV_SIR_sim, <span class="at">times=</span>dt,</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">func=</span>LV_SIR, <span class="at">parms=</span>params_LV_SIR_sim))</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    Out_scenarios[i,j] <span class="ot">&lt;-</span> <span class="fu">max</span>(out_sim<span class="sc">$</span>I)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert results to data frame for plotting</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>parameter_combo <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">beta=</span>beta_scenarios, <span class="at">a_i=</span>a_i_scenarios)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co"># For plotting the output, create a data frame with the explored parameter and corresponding output</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>df_simout <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">I_max =</span> <span class="fu">as.vector</span>(Out_scenarios), </span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>                        <span class="at">attack_I =</span><span class="fu">as.numeric</span>(<span class="fu">format</span>(parameter_combo[,<span class="dv">2</span>],<span class="at">digits=</span><span class="dv">6</span>)), </span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>                        <span class="at">beta =</span> <span class="fu">as.numeric</span>(<span class="fu">format</span>(parameter_combo[,<span class="dv">1</span>], <span class="at">digits=</span><span class="dv">6</span>)))</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>figure_sim <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(df_simout, <span class="fu">aes</span>(beta, I_max, <span class="at">colour=</span><span class="fu">as.factor</span>(attack_I))) <span class="sc">+</span> </span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>                <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>                <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>                <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>                <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'bottom'</span>) <span class="sc">+</span> </span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>                <span class="fu">labs</span>(<span class="at">colour=</span><span class="st">'Attack rate on I (a_i)'</span>, <span class="at">y=</span><span class="st">'Maximum number of infectious prey'</span>,</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>                <span class="at">x=</span><span class="st">'Pathogen transmission rate'</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>figure_sim</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="page_10_ModelStandards_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Heatmap visualisation</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>figure_heatm <span class="ot">&lt;-</span>  <span class="fu">ggplot</span>(df_simout, <span class="fu">aes</span>(<span class="at">x=</span>beta, <span class="at">y=</span>a_i, <span class="at">fill=</span>I_max)) <span class="sc">+</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option=</span><span class="st">"plasma"</span>) <span class="sc">+</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Sensitivity of Max Infectious Prey to beta and a_i"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x=</span><span class="st">"Pathogen transmission rate (beta)"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y=</span><span class="st">"Predator attack rate on infectious prey (a_i)"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill=</span><span class="st">"Max I"</span>) <span class="sc">+</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>figure_heatm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="page_10_ModelStandards_files/figure-html/unnamed-chunk-1-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="uncertainty-quantification" class="level2">
+<h2 class="anchored" data-anchor-id="uncertainty-quantification">10.3 Uncertainty quantification</h2>
+<p>Uncertainty arises from incomplete knowledge about parameter values. We can propagate this uncertainty using Monte Carlo simulations across plausible ranges for multiple parameters:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n_sim <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>param_samples <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_s =</span> <span class="fu">runif</span>(n_sim, <span class="fl">0.00008</span>, <span class="fl">0.00012</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_i =</span> <span class="fu">runif</span>(n_sim, <span class="fl">0.00008</span>, <span class="fl">0.00012</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">a_r =</span> <span class="fu">runif</span>(n_sim, <span class="fl">0.00008</span>, <span class="fl">0.00012</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">beta =</span> <span class="fu">runif</span>(n_sim, <span class="fl">0.0004</span>, <span class="fl">0.0006</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>simulate_uncertainty <span class="ot">&lt;-</span> <span class="cf">function</span>(params_row) {</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  params <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta=</span>params_row<span class="sc">$</span>beta, <span class="at">gamma=</span>gamma_1, <span class="at">nu=</span>nu_1, <span class="at">mu=</span>mu_1,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">a_s=</span>params_row<span class="sc">$</span>a_s, <span class="at">a_i=</span>params_row<span class="sc">$</span>a_i, <span class="at">a_r=</span>params_row<span class="sc">$</span>a_r,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>              <span class="at">d=</span>d_1, <span class="at">e=</span>e_1)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">ode</span>(<span class="at">y=</span>inits_LV_SIR_sim, <span class="at">times=</span>dt, <span class="at">func=</span>LV_SIR, <span class="at">parms=</span>params))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">time=</span>dt, <span class="at">total_prey=</span>out<span class="sc">$</span>S<span class="sc">+</span>out<span class="sc">$</span>I<span class="sc">+</span>out<span class="sc">$</span>R, <span class="at">P=</span>out<span class="sc">$</span>P)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>uncertainty_results <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span>n_sim, <span class="sc">~</span><span class="fu">simulate_uncertainty</span>(param_samples[.x,]) <span class="sc">%&gt;%</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">mutate</span>(<span class="at">sim=</span>.x))</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(uncertainty_results, <span class="fu">aes</span>(<span class="at">x=</span>time, <span class="at">y=</span>total_prey, <span class="at">group=</span>sim)) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">alpha=</span><span class="fl">0.3</span>, <span class="at">color=</span><span class="st">"orange"</span>) <span class="sc">+</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Propagation of parameter uncertainty in prey population"</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">x=</span><span class="st">"Time"</span>, <span class="at">y=</span><span class="st">"Total prey"</span>) <span class="sc">+</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="page_10_ModelStandards_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This visualization shows how uncertainty in key parameters leads to variability in system predictions, highlighting which outcomes are robust and which are sensitive.</p>
+</section>
+<section id="model-validation" class="level2">
+<h2 class="anchored" data-anchor-id="model-validation">10.4 Model Validation</h2>
+<p>Validation ensures that model outputs are <strong>credible, internally consistent, and ecologically representative</strong> to the system being studied. Rather than simple “validation”, we assess a model’s domain of applicability through three lenses:</p>
+<ul>
+<li><p><strong>Internal validation (internal consistency):</strong><br>
+Before ecological interpretation, we must confirm the numerical implementation is robust. This involves checking for mass balance (conservation of total population), the absence of non-physical artefacts (e.g., negative abundances), and ensuring the solver converges across the relevant parameter space.</p></li>
+<li><p><strong>Empirical pattern matching (external Validation):</strong><br>
+Compare model outputs to <strong>observed data or well-established theoretical expectations</strong>. For example, in the LV-SIR system, we can check whether:</p>
+<ul>
+<li>Predator–prey cycle amplitudes and periods match field observations.<br>
+</li>
+<li>Epidemic prevalence aligns with observed infection levels in prey populations.<br>
+Pattern matching allows us to evaluate how well <strong>simulation patterns reproduce real-world dynamics</strong>, not just point estimates <span class="citation" data-cites="grimm2005Science">(<a href="#ref-grimm2005Science" role="doc-biblioref">Grimm et al. 2005</a>)</span>.</li>
+</ul></li>
+<li><p><strong>Behavioural validation (plausibility across parameter space):</strong><br>
+Examine whether the system responds plausibly when key parameters change. For instance:</p>
+<ul>
+<li>Epidemics occur only when <span class="math inline">\(\beta\)</span> exceeds a threshold.<br>
+</li>
+<li>Predator persistence is realistic under varying prey disease prevalence.<br>
+</li>
+<li>Extreme outcomes (predator extinction, epidemic peaks) occur under parameter combinations that are ecologically interpretable.</li>
+</ul></li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>Example:</strong> For the LV-SIR system, one could overlay simulated time series with empirical predator–prey and disease prevalence data to evaluate whether the <strong>patterns of oscillation, outbreak size, and timing</strong> are consistent with field observations. This form of <strong>pattern-oriented validation</strong> is particularly useful when precise parameter values are uncertain but system-level behaviours are known.</p>
+</blockquote>
+</section>
+<section id="reporting-standards" class="level2">
+<h2 class="anchored" data-anchor-id="reporting-standards">10.5 Reporting standards</h2>
+<p>Transparent reporting is the cornerstone of credible modelling; it ensures that a study is <strong>reproducible, interpretable, and defensible</strong>. Adhering to established protocols facilitates rigorous peer review and knowledge transfer <span class="citation" data-cites="grimm2006EcologicalModelling">(<a href="#ref-grimm2006EcologicalModelling" role="doc-biblioref">Grimm et al. 2006</a>)</span>. Key components include:</p>
+<p><strong>Explicit structural assumptions:</strong> Clearly articulate the ecological and epidemiological assumptions (e.g., mass-action vs.&nbsp;frequency-dependent transmission). Justify the model’s complexity relative to the research question.</p>
+<p><strong>Comprehensive parameterisation:</strong> Provide detailed tables including point estimates, plausible ranges, SI units, and primary literature sources. Distinguish between measured biological constants and calibrated/estimated parameters.</p>
+<p><strong>Sensitivity and uncertainty quantification:</strong> Beyond point estimates, visualise how parameter variability propagates through the system. Use heatmaps, Sobol’ indices, or Monte Carlo ensembles to highlight influential drivers and interaction effects.</p>
+<p><strong>Algorithmic transparency:</strong> Provide documented source code and scripts in a permanent repository (e.g., GitHub or Zenodo). This should include the specific numerical solvers and tolerances used to ensure computational reproducibility.</p>
+<p><strong>Epistemic limitations:</strong> Explicitly discuss ‘caveats’—specifically parameter non-identifiability, structural uncertainty, and the boundaries of the model’s domain of applicability.</p>
+</section>
+<section id="capstone-reflection-connecting-models-to-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="capstone-reflection-connecting-models-to-decisions">10.6 Capstone reflection: connecting models to decisions</h2>
+<p>Reflect on the full workshop, integrating lessons from ecological (LV-SIR), epidemiological, and One Health examples.</p>
+<p>Consider key trade-offs in modelling:<br>
+- <strong>Simplicity vs realism</strong> – when is a simple model sufficient, and when do interactions matter?<br>
+- <strong>Accuracy vs data availability</strong> – how much uncertainty arises from limited observations?<br>
+- <strong>Policy relevance vs uncertainty</strong> – how can models inform decisions without overclaiming precision?</p>
+<p><strong>End-of-Workshop Takeaways:</strong><br>
+- Models are <strong>tools, not oracles</strong>; their value lies in insight, not perfect prediction.<br>
+- <strong>Sensitivity and uncertainty analyses</strong> are essential for understanding which parameters drive outcomes and where robustness lies.<br>
+- Participants should now be able to <strong>critically evaluate models</strong>, <strong>communicate results</strong>, and <strong>propose improvements or alternative scenarios</strong>.</p>
+<p><strong>Reflection Prompt:</strong><br>
+Identify one model assumption or parameter in your own research context that could <strong>change decisions</strong> if mis-specified, and discuss how you would evaluate it.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-grimm2006EcologicalModelling" class="csl-entry" role="listitem">
+Grimm, Volker, Uta Berger, Finn Bastiansen, Sigrunn Eliassen, Vincent Ginot, Jarl Giske, John Goss-Custard, et al. 2006. <span>“A Standard Protocol for Describing Individual-Based and Agent-Based Models.”</span> <em>Ecological Modelling</em> 198 (1-2): 115–126.
+</div>
+<div id="ref-grimm2005Science" class="csl-entry" role="listitem">
+Grimm, Volker, Eloy Revilla, Uta Berger, Florian Jeltsch, Wolf M. Mooij, Steven F. Railsback, Hans-Hermann Thulke, Jacob Weiner, Thorsten Wiegand, and Donald L. DeAngelis. 2005. <span>“Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology.”</span> <em>Science</em> 310 (5750): 987–991. <a href="https://doi.org/10.1126/science.1116681">https://doi.org/10.1126/science.1116681</a>.
+</div>
+<div id="ref-prowse2016Ecosphere" class="csl-entry" role="listitem">
+Prowse, Thomas A. A., Corey J. A. Bradshaw, Steven Delean, Phillip Cassey, Robert C. Lacy, Konstans Wells, Matthew E. Aiello-Lammens, H. R. Akçakaya, and Barry W. Brook. 2016. <span>“An Efficient Protocol for the Global Sensitivity Analysis of Stochastic Ecological Models.”</span> <em>Ecosphere</em> 7 (3): e01238. <a href="https://doi.org/10.1002/ecs2.1238">https://doi.org/10.1002/ecs2.1238</a>.
+</div>
+<div id="ref-saltelli2008Global" class="csl-entry" role="listitem">
+Saltelli, Andrea, Marco Ratto, Terry Andres, Francesca Campolongo, Jessica Cariboni, Debora Gatelli, Michaela Saisana, and Stefano Tarantola. 2008. <em>Global Sensitivity Analysis: The Primer</em>. Chichester, UK: John Wiley; Sons.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/konswells1\.github\.io\/Modelling-Workshop");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><a href="https://konswells1.github.io">Konstans Wells</a>, Swansea University, 2025</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>License: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

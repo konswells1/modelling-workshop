@@ -107,7 +107,7 @@ p, li, span {
   right: 0;
   width: 100%;         /* Ensures full width */
   z-index: 1030;       /* Keeps it on top of other elements */  
-  background-color: #4a90e2; /* Dark blue/navy */
+  background-color: #4b2e1e; /* Dark blue/navy */#4a90e2
 }
 .navbar .nav-link,
 .navbar-brand {
@@ -145,7 +145,7 @@ p, li, span {
 }
 
 .sidebar-info a {
-  color: #0066cc;
+  color: #8b5e3c;
   text-decoration: none;
 }
 
@@ -246,7 +246,7 @@ img {
 
 /* Dropdown background matching navbar blue but slightly darker for contrast */
 .dropdown-menu {
-  background-color: #3a78c2 !important; /* slightly darker blue */
+  background-color: #5a3f2a !important; /* slightly darker blue */
   color: #f8f9fa !important; /* light text */
   border: none !important;
   box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -260,14 +260,14 @@ img {
 /* Hover/focus color: lighter blue highlight */
 .dropdown-menu a.dropdown-item:hover,
 .dropdown-menu a.dropdown-item:focus {
-  background-color: #5a9bf3 !important; /* lighter blue */
+  background-color: #8b6b4a !important; /* lighter blue */
   color: #ffc107 !important;
 }
 
 /* On small screens, full width and padding */
 @media (max-width: 576px) {
   .dropdown-menu {
-    background-color: #3a78c2 !important;
+    background-color: #4b2e1e !important;
     width: 100vw; /* full viewport width */
     left: 0 !important;
     right: 0 !important;

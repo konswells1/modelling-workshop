@@ -8,40 +8,47 @@ pages:
     - page_SDM.1_DataPreparation.qmd
 
 website: 
-  title: "SDM Workshop"
-  site-url: "https://konswells1.github.io/SDM-Workshop"
-  favicon: "images/sdm_favicon.png"
+  title: "Modelling-Workshop"
+  site-url: "https://konswells1.github.io/Modelling-Workshop"
+  favicon: "images/model_favicon.png"
   search: true
   page-navigation: true
 
   navbar: 
     logo:
-      path: "images/sdm_favicon.png"
+      path: "images/model_favicon.png"
       href: index.qmd
-      alt: "SDM Workshop Logo"
+      alt: "Modelling-Workshop Logo"
       height: 45px
     left:
-      - text: "Spatial Data"
+      - text: "Foundations"
         menu:
-          - text: "Spatial Data in R"
-            file: page_SDM.2_SpatialDataR.qmd
-          - text: "Species Data"
-            file: page_SDM.3_SpeciesData.qmd
-          - text: "Environmental Data"
-            file: page_SDM.4_EnvironmentalData.qmd
-          - text: "Background & Pseudo-Absence Data"
-            file: page_SDM.5_PseudoAbsenceData.qmd
+          - text: "Introduction & Systems Thinking"
+            file: page_1_Introduction.qmd
+          - text: "Foundations of Dynamic Modelling"
+            file: page_2_Foundations.qmd
+          - text: "Implementing ODE Models in R"
+            file: page_3_ODE_in_R.qmd
 
-      - text: "Species Distribution Models"
+      - text: "Modelling Paradigms & Applications"
         menu:
-          - text: "Simple Model Fitting (GLM)" 
-            file: page_SDM.6_SDMSimpleModelFitting.qmd
-          - text: "Assessment & Projection" 
-            file: page_SDM.7_SDMAssessmentProjection.qmd
-          - text: "Fitting & Comparing Algorithms"
-            file: page_SDM.8_SDMCompareAlgorithms.qmd
-          - text: "Ensemble Modelling"
-            file: page_SDM.9_SDMEnsembleModelFitting.qmd
+          - text: "Ecological Dynamics"
+            file: page_4_EcologicalModels.qmd
+          - text: "Epidemiological Models"
+            file: page_5_SIR_Model.qmd
+          - text: "Coupled Systems"
+            file: page_6_CoupledSystems.qmd
+          - text: "Agent-Based Modelling"
+            file: page_7_ABM.qmd
+          - text: "Comparing ODE and ABM"
+            file: page_8_ModelComparison.qmd
+          - text: "One Health Case Study"
+            file: page_9_CrossDisciplinary.qmd
+
+      - text: "Evaluation & Research Standards"
+        menu:
+          - text: "Model Evaluation & Sensitivity"
+            file: page_10_ModelStandards.qmd
 
   page-footer: 
     left: "[Konstans Wells](https://konswells1.github.io), Swansea University, 2025"
@@ -62,7 +69,7 @@ format:
     documentclass: book
     toc: true
     toc-depth: 3
-    output-file: SDM_Workshop.pdf
+    output-file: Modelling_Workshop.pdf
 
 execute:
   setup: scripts/load_packages.R
